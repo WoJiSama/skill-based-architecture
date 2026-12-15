@@ -207,29 +207,46 @@ required_sections:
       - "## 方向决策检查"
       - "它不进入下游模板"
 
-  # WORKFLOW.md after the 2026-05-09 split is the Quick Start entry; the full
-  # 9-phase content (including Phase 9 pressure-test) moved to
-  # workflows/full-migration.md. Assert WORKFLOW.md still routes to the new
-  # locations and full-migration carries the protocol anchors.
+  # Quick Start selects the next step. Check commands only in the phase
+  # where an ordinary migration actually needs them.
   - file: WORKFLOW.md
     must_contain:
       - "Quick Start"
       - "workflows/full-migration.md"
       - "templates/skill/workflows/update-upstream.md"
-      - "scripts/scaffold-downstream.sh"
-      - "never overwrites existing project entry files"
-      - "source-to-destination evidence"
-      - "does **not** prove that pre-existing user instructions survived"
+      - "templates/skill/workflows/profile-project.md"
+      - "workflows/materialize-project.md"
+      - "workflows/verify-migration.md"
       - "task-execution.md#user-decision-drift-gate"
       - "Begin with a read-only code/config/rule scan"
       - "For an ordinary request such as `用 SBA 整理这个项目的规则`"
       - "Ask only when evidence cannot resolve a normative product/business decision"
       - "continue directly to preview and apply"
-      - 'MIGRATION_EVIDENCE_JSON="$(mktemp'
-      - "The path is not a persistent downstream ledger"
     must_not_contain:
       - "Start with the workflow's user brainstorm gate"
       - "do not read code yet"
+      - "scaffold-downstream.sh"
+      - "check-migration-evidence.sh"
+
+  - file: workflows/materialize-project.md
+    must_contain:
+      - "scripts/scaffold-downstream.sh"
+      - "never overwrites existing project entry files"
+      - "PRESERVE"
+      - "exclusion reason"
+      - "sync-routing.sh"
+      - "](verify-migration.md)"
+
+  - file: workflows/verify-migration.md
+    must_contain:
+      - "source-to-destination evidence"
+      - "does **not** prove that pre-existing user instructions survived"
+      - 'MIGRATION_EVIDENCE_JSON="$(mktemp'
+      - "The path is not a persistent downstream ledger"
+      - "check-migration-evidence.sh"
+      - "--phase 8 --workspace-root"
+      - "activation_chain"
+      - "replay discovery"
 
   - file: templates/skill/workflows/profile-project.md
     must_contain:
@@ -237,8 +254,11 @@ required_sections:
       - "complete the read-only evidence scan first"
       - "Never ask the user for an implementation fact or technical destination"
       - "User-confirmed desired truth"
-      - "rules require `Confirmed from code/config`; normative rules may use faithfully"
-      - "preserved `User-confirmed desired truth` with its question/context and provenance"
+      - "Technical rules require `Confirmed from code/config`"
+      - "For normative rules use faithfully preserved `User-confirmed desired truth`"
+      - "with its question/context and provenance"
+      - "model now / later / not needed"
+      - "Default Always Read to empty"
       - "apply the admitted executable-architecture contract"
       - "only when low freedom and repeated/high-error pressure both exist"
       - "prefer a structured API, existing CLI, existing script, then a new minimal script"
@@ -261,10 +281,16 @@ required_sections:
 
   - file: workflows/full-migration.md
     must_contain:
+      - "templates/skill/workflows/profile-project.md"
+      - "](materialize-project.md)"
+      - "](verify-migration.md)"
       - "Phase 9"
       - "Task Execution Protocol"
       - "Task Closure Protocol"
       - "After-Action Review"
+    must_not_contain:
+      - "Ask whether the user wants to brainstorm"
+      - "User-calibrated"
 
   # protocols.md is the cross-skill reference for execution + closure. It must
   # carry the same canonical headings the templates require downstream.
@@ -591,6 +617,8 @@ required_sections:
       - "### Activation Check"
       - "### Placement and Generalization"
       - "### Synchronization and Verification"
+      - "no-write` and stop"
+      - "](phases/record-knowledge.md)"
       - "## Ambiguous Request Dispatcher"
       - "Select exactly one execution owner"
       - "frozen Requirement provenance"
@@ -601,6 +629,12 @@ required_sections:
       - "## Ordinary Recording Threshold"
       - "## Accepted Workflow-Distillation Input"
       - "frozen Plan provenance"
+
+  - file: templates/skill/workflows/phases/record-knowledge.md
+    must_contain:
+      - "first occurrence"
+      - "Check activation"
+      - "external write authority"
 
   - file: templates/skill/workflows/rule-update/business-truth.md
     must_contain:

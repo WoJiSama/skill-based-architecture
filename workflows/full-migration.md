@@ -11,22 +11,17 @@ pitfall count is a review signal, not a universal admission rule.
 
 ## Phase 1: Audit
 
-Start with `workflows/profile-project.md` from Quick Start Step 1.5. This gate runs before code reading and before writing any project summary:
+Reuse the read-only [project profile](../templates/skill/workflows/profile-project.md)
+and Quick Start decision gate. If entering here directly, complete that scan
+first. Extend the inventory only for sources missing from it.
 
-1. Ask whether the user wants to brainstorm the target project's purpose, modules, common tasks, boundaries, and known pitfalls.
-2. If the user agrees, brainstorm first, then restate the calibrated summary and ask for corrections.
-3. Treat the user's feedback as hypotheses to verify against local evidence.
-4. Only after that feedback loop, read code/config and classify conclusions as `Confirmed from code/config`, `User-calibrated`, `Inferred`, or `Unknown`.
-
-Read and inventory all existing rule sources:
+Check coverage of all existing rule sources:
 
 - `SKILL.md` (if exists)
 - `AGENTS.md`, `CLAUDE.md`, `CODEX.md`
 - `.cursor/rules/*`, `.claude/*`
 - `README.md` and directory-level READMEs
 - `docs/*` and any ad-hoc rule/doc files
-
-After inspecting real evidence, product projects may identify modules whose stable macro business meaning is repeatedly needed for plans/bug classification and not obvious from code. Present those as candidates with `model now / later / not needed`; only `now` adopts the optional `profile-business-model.md.example` workflow. `later` creates no persistent placeholder.
 
 Classify every section into four buckets:
 
@@ -51,6 +46,11 @@ ownership/generation/validation requires the boundary — not because a template
 or line-count target says it should.
 
 See [`references/conventions.md § Common Rule File Sets by Project Type`](../references/conventions.md#common-rule-file-sets-by-project-type) for detailed per-type file lists.
+
+Once the design is supported, use [generation and merge](materialize-project.md)
+for preview and apply. Treat Phases 3–7 as review of the selected files only.
+For intermediate checks, set `smoke` using the local or upstream checker in
+[verification](verify-migration.md). Complete verification in Phase 8.
 
 ## Phase 3: Write SKILL.md
 
@@ -77,7 +77,7 @@ longer, move only independently loaded content to sub-files.
 Common Tasks, and only the detected thin-shell routing blocks are generated. A
 direct carrier has no manifest or routing-sync step.
 
-**Verify — end of Phase 3:** `bash "skills/$NAME/scripts/smoke-test.sh" "$NAME" --phase 3`
+**Verify — end of Phase 3:** `bash "$smoke" "$NAME" --phase 3 --workspace-root "$PWD"`
 
 ## Phase 4: Extract Rules
 
@@ -89,7 +89,7 @@ Move stable constraints into `skills/<name>/rules/`:
 
 Each rule file should state what it governs, the constraints, and when to update.
 
-**Verify — end of Phase 4:** `bash "skills/$NAME/scripts/smoke-test.sh" "$NAME" --phase 4`
+**Verify — end of Phase 4:** `bash "$smoke" "$NAME" --phase 4 --workspace-root "$PWD"`
 
 ## Phase 5: Extract Workflows
 
@@ -141,7 +141,7 @@ has admitted it as the durable-write owner. A smaller project keeps the same
 applicable recording action in its selected workflow without manufacturing a
 shared file.
 
-**Verify — end of Phase 5:** `bash "skills/$NAME/scripts/smoke-test.sh" "$NAME" --phase 5`
+**Verify — end of Phase 5:** `bash "$smoke" "$NAME" --phase 5 --workspace-root "$PWD"`
 
 ## Phase 6: Extract References
 
@@ -158,7 +158,7 @@ The gotchas file is often the **most valuable reference** in a skill — it capt
 
 This replaces long explanatory sections previously in `.cursor/rules/*.mdc` or `README.md`.
 
-**Verify — end of Phase 6:** `bash "skills/$NAME/scripts/smoke-test.sh" "$NAME" --phase 6`
+**Verify — end of Phase 6:** `bash "$smoke" "$NAME" --phase 6 --workspace-root "$PWD"`
 
 ## Phase 7: Create Hard Entry Points
 
@@ -226,7 +226,7 @@ The bootstrap is generated from `skills/<name>/routing.yaml`. Edit the manifest,
 - Adding a new skill = materializing its formal carrier, then adding only the
   entry/registration surfaces and bootstraps its proven readers require
 
-**Verify — end of Phase 7:** `bash "skills/$NAME/scripts/smoke-test.sh" "$NAME" --phase 7`
+**Verify — end of Phase 7:** `bash "$smoke" "$NAME" --phase 7 --workspace-root "$PWD"`
 
 ## Phase 8: Verify
 
@@ -236,7 +236,7 @@ Copy the checklist below into your PR description or a tracking note while runni
 
 - [ ] `skills/<name>/SKILL.md` exists within the dual budget (description ≤ 25, body ≤ 90)
 - [ ] Every detected/declared harness has its fitted entry or registration; Cursor's entry is required only when Cursor is admitted
-- [ ] If an entry moved between roots, replay actual discovery and verify prior entry surfaces using [Quick Start Step 4](../WORKFLOW.md#quick-start)
+- [ ] If an entry moved between roots, replay actual discovery and verify prior entry surfaces using [migration verification](verify-migration.md)
 - [ ] All important rules migrated out of old locations
 - [ ] Detected `.cursor/` and `.claude/` surfaces contain only thin shells, hooks, or registration stubs
 - [ ] If `.claude/skills/<name>/SKILL.md` exists, it only points to `skills/<name>/` and uses a project-specific name that avoids likely user-level collisions
@@ -255,7 +255,7 @@ Copy the checklist below into your PR description or a tracking note while runni
 - [ ] Common Tasks covers exactly the admitted task types plus a truthful fallback
 - [ ] A separate Gotcha owner exists only when observed pressure admits it; otherwise no empty file is created
 
-**Verify — end of Phase 8:** `bash "skills/$NAME/scripts/smoke-test.sh" "$NAME"` exits 0.
+**Verify — end of Phase 8:** complete [structural and semantic verification](verify-migration.md) before pressure testing.
 
 ## Phase 9: Pressure-Test the Skill
 
@@ -282,10 +282,10 @@ Give the subagent a realistic migration or bug-fix task that *should* trigger th
 
 ### GREEN — Reconcile verbatim rationalizations with the table
 
-When Task Closure was materialized, open
-`skills/<name>/workflows/task-closure.md` § "Rationalizations to Reject" — the
-only正文 source — and compare the captured phrase with existing root causes
-before editing:
+When Task Closure was materialized, compare the captured phrase with
+existing root causes in `skills/<name>/workflows/task-closure.md`. Use its
+"Rationalizations to Reject" section when present. Add that section to a
+compact owner only for an observed, actionable failure.
 
 - same root cause → merge the sharper wording or replace the weaker row;
 - obsolete/overlapping row → retire or consolidate it;
@@ -314,4 +314,7 @@ Take its answer literally and fold it into the workflow text. The subagent's own
 - Every captured rationalization reconciled with the Rationalizations table; only independent root causes added verbatim
 - Final re-run: under maximum pressure, the subagent runs the Task Closure Protocol and cites the relevant rule/workflow
 
-**Recommended:** install `templates/hooks/session-start` so the router and Task Closure Protocol are re-injected on `/clear` and `/compact`. For long workflows, also install `templates/hooks/workflow-state`; it reads `.skill-workflow-state` and injects only the matching `[workflow-state:*]` block. Context compression is itself a pressure source — without hooks, a single `/compact` can silently disable routing, planning, and protocol enforcement. Multi-skill projects should create `skills/router/SKILL.md` or set `SKILL_ROUTER_PATH`; do not inject every skill.
+For observed recovery problems, consider [optional hooks](../templates/hooks/README.md).
+SessionStart gives one recovery pointer on clear or compact. For multiple
+skills select the router explicitly. Only long workflows with active state
+need the matching `workflow-state` hint. Verify actual harness output.

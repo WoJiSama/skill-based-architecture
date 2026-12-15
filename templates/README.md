@@ -28,14 +28,22 @@ The same marked-section reader selects the entry body in
 `SKILL.single.md.template` or `SKILL.routed.md.template`. A direct entry for
 one separate procedure needs only a link and its actual triggers.
 
-For `inspect` (also `inspect-code`), `fix-bug`, `change-managed` and
-`receiving-review`, edit the steps between `<!-- FITTED_START -->` and
+For `inspect` (also `inspect-code`), `fix-bug`, `change-managed`,
+`receiving-review`, `refactor-fanout` and `update-rules`, edit the steps between `<!-- FITTED_START -->` and
 `<!-- FITTED_END -->` in the matching workflow. Keep those steps standalone.
 The generator removes the markers and links only selected rule and lifecycle
 owners. The surrounding guidance belongs to the full catalog. Generic tasks
 use `light-task.md.template`. A single procedure can still use
-`workflows/project-task.md` with its task-specific steps. Run
-`python3 tests/generation/check.py` from the upstream root after edits.
+`workflows/project-task.md` with its task-specific steps.
+
+For refactoring and knowledge updates the first procedure decides whether
+any write is needed. It links only to [refactor application](skill/workflows/phases/refactor-apply.md)
+or [knowledge recording](skill/workflows/phases/record-knowledge.md), respectively.
+The generator adds just the selected continuation, including in single-procedure
+projects. Put write rules and optional lifecycle links there. Keep the
+continuation out of the task manifest. The full catalog retains its typed
+knowledge procedures and delegation contract. Run `python3 tests/generation/check.py`
+from the upstream root after edits.
 
 ## Layout
 

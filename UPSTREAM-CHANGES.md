@@ -48,6 +48,12 @@ Downstream refresh agents almost always only read the most recent 3–5 entries.
 
 The archive file has the same format and is read on demand if a downstream agent is investigating a specific historical change. `scripts/check-upstream-changes.sh` enforces a same-diff entry in `UPSTREAM-CHANGES.md` plus the archive policy limits; archived entries are out of the same-diff check's scope.
 
+## 2026-12-15 - Defer migration, refactor and knowledge steps until needed
+
+- Quick Start uses a single read-only project profile. Load `workflows/materialize-project.md` after resolving decisions and `workflows/verify-migration.md` after the merge. The nine-phase procedure reuses the same evidence. Keep the original clause inventory until activation and meaning have been checked.
+- New `refactor-fanout` and `update-rules` procedures can stop before editing. Each selected task links to its own continuation under `workflows/phases/`. Only that phase selects write rules and any applicable execution and closure steps.
+- For existing installations, compare each relevant local procedure and its checks before adopting the pair. Keep local authority, task examples and source knowledge. Preserve older single-document procedures until intentionally migrated. Refresh fitted checks only for adopted files, then verify both a no-change case and a real change. No new route or background service is needed.
+
 ## 2026-12-15 - Select one generation plan and shorten task entry
 
 - Changed areas: `scripts/scaffold-downstream.sh` now uses Python 3 to plan, preview, render and check the same selected paths. The reusable inspection, repair and change workflows provide the compact steps. Routed shells start at the manifest and the optional SessionStart hooks send a recovery path on clear or compact.

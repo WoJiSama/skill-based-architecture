@@ -108,6 +108,12 @@ entries = ("AGENTS.md", "CLAUDE.md", "CODEX.md", "GEMINI.md")
 registries = (".cursor", ".claude", ".codex", ".agents", ".gemini")
 inspection = {"inspect", "inspect-code"}
 nonmutating = inspection | {"define-requirement", "plan-feature"}
+# Each of these procedures can finish before it needs any write guidance.
+# Keep continuations outside the namespace of project-defined task IDs.
+write_phases = {
+    "refactor-fanout": "workflows/phases/refactor-apply.md",
+    "update-rules": "workflows/phases/record-knowledge.md",
+}
 pressure_keys = ("managed_execution", "closure", "validation", "upstream", "gotchas",
                  "shared_routing", "broad", "external_writes")
 permission = ("Task scope does not automatically grant external write authority for databases, "
@@ -335,7 +341,7 @@ def fitted_workflow(key, title):
         return f"# {title}\n\n" + specialized[key]
     if key in inspection:
         template = "inspect.md"
-    elif key in ("fix-bug", "change-managed", "receiving-review"):
+    elif key in write_phases or key in ("fix-bug", "change-managed", "receiving-review"):
         template = key + ".md"
     else:
         template = "light-task.md.template"
@@ -355,22 +361,26 @@ def fitted_body(source):
     return body
 
 
-def hooks(owners, key, prefix):
+def hooks(owners, key, reader):
     """Each conditional link targets a selected owner, relative to its reader."""
+    directory = Path(reader).parent
+
+    def relative(path):
+        return os.path.relpath(path, directory)
+
     links = []
     if "references/gotchas.md" in owners:
-        links.append(f"If the symptom matches, check [observed pitfalls]({prefix}references/gotchas.md).")
+        links.append(f"If the symptom matches, check [observed pitfalls]({relative('references/gotchas.md')}).")
     if key not in nonmutating:
-        sibling = "" if prefix else "workflows/"
         if "workflows/task-execution.md" in owners:
-            links.append(f"For dependent or interrupted work, use [Managed Task Execution]({sibling}task-execution.md).")
-        if "rules/change-discipline.md" in owners and prefix:
-            links.append("Before the first mutation, read [Change Discipline](../rules/change-discipline.md).")
+            links.append(f"For dependent or interrupted work, use [Managed Task Execution]({relative('workflows/task-execution.md')}).")
+        if "rules/change-discipline.md" in owners:
+            links.append(f"Before the first mutation, read [Change Discipline]({relative('rules/change-discipline.md')}).")
         elif "rules/project-rules.md" in owners:
-            links.append(f"Before changing files or shared state, check [project rules]({prefix}rules/project-rules.md) "
-                         f"and apply [coding standards]({prefix}rules/coding-standards.md) to code edits.")
+            links.append(f"Before changing files or shared state, check [project rules]({relative('rules/project-rules.md')}) "
+                         f"and apply [coding standards]({relative('rules/coding-standards.md')}) to code edits.")
         if "workflows/task-closure.md" in owners:
-            links.append(f"Before delivery or completion of a change, use [Task Closure]({sibling}task-closure.md).")
+            links.append(f"Before delivery or completion of a change, use [Task Closure]({relative('workflows/task-closure.md')}).")
     return "".join(f"\n- {link}" for link in links) + "\n" if links else ""
 
 
@@ -403,7 +413,8 @@ def render_skill(owners, routes):
 """
     if "routing.yaml" not in owners:
         direct_key = routes.get("workflows/project-task.md", ("",))[0]
-        text += hooks(owners, direct_key if direct_key in inspection else "", "")
+        if direct_key not in write_phases:
+            text += hooks(owners, direct_key if direct_key in inspection else "", "SKILL.md")
     return text
 
 
@@ -497,8 +508,12 @@ def select_files(tasks, pressure, harnesses, line_count, preserved):
     for path, (key, (title, _, _)) in routes.items():
         if key == "update-upstream":
             owners[path] = catalog / "workflows/update-upstream.md"
+        elif key in write_phases:
+            phase = write_phases[key]
+            owners[path] = fitted_workflow(key, title)
+            owners[phase] = fitted_body(catalog / phase) + hooks(owners, key, phase)
         else:
-            owners[path] = fitted_workflow(key, title) + hooks(owners, key, "../")
+            owners[path] = fitted_workflow(key, title) + hooks(owners, key, path)
     owners["SKILL.md"] = render_skill(owners, routes)
 
     if broad:
@@ -559,10 +574,10 @@ def validate_stage(stage, files, routes, pressure):
     if "external_writes" in pressure and permission not in rules[0].read_text(encoding="utf-8"):
         raise ValueError("external write authority rule missing from rules/project-rules.md")
     if rules[0].is_file():
-        readers = [base / path for path, (key, _) in routes.items() if key not in nonmutating]
+        readers = {base / path: key for path, (key, _) in routes.items() if key not in nonmutating}
         if not readers:
-            readers.append(base / "SKILL.md")
-        for reader in readers:
+            readers[base / "SKILL.md"] = ""
+        for reader, key in readers.items():
             reached = set()
             pending = [reader]
             while pending:
@@ -571,8 +586,15 @@ def validate_stage(stage, files, routes, pressure):
                     continue
                 reached.add(source)
                 content = re.sub(r"<!--.*?-->", "", source.read_text(encoding="utf-8"), flags=re.S)
-                for link in re.findall(r"\]\(([^ #)]+)", content):
-                    destination = (source.parent / link).resolve()
+                targets = {(source.parent / link).resolve()
+                           for link in re.findall(r"\]\(([^ #)]+)", content)}
+                if source == reader and key in write_phases:
+                    phase = base / write_phases[key]
+                    if targets != {phase}:
+                        raise ValueError(f"{reader.name} must lead only to {write_phases[key]}")
+                    pending.append(phase)
+                    continue
+                for destination in targets:
                     if destination.parent == base / "rules" and destination.is_file():
                         pending.append(destination)
             for rule in rules:

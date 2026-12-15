@@ -1,6 +1,8 @@
 # Instruction reading paths
 
-[2026-12-15 baseline comparison](2026-12-15.md) records first reads, conditional reads and recovery output.
+[The baseline comparison](2026-12-15.md) records first reads, conditional
+reads and recovery output. [The follow-up](2026-12-15-phases.md) measures
+migration, refactoring and knowledge updates against `918ddcb`.
 
 Run the same driver against two **trusted** SBA trees. It invokes each tree's
 materializer in a fresh temporary project and runs its local SessionStart
@@ -30,10 +32,11 @@ phrases for rows with only one example. T7 intentionally uses the fallback.
 | Case | Intent and first procedure | Conditional branch measured |
 |---|---|---|
 | T1, T2 | Explain code or diagnose read-only via `inspect` | Stop after findings |
-| T3, T4, T5 | Fix a defect, add behavior, refactor multiple callers via `fix-bug`, `change-managed`, `refactor-fanout` | Dependent implementation, change discipline, applicable project and coding rules, closure |
-| T6 | Save project knowledge via `update-rules` | One documentation edit, applicable project rules and closure |
+| T3, T4 | Fix a defect or add behavior via `fix-bug` or `change-managed` | Dependent implementation, change discipline, applicable project and coding rules, closure |
+| T5 | Map a refactor via `refactor-fanout` | Apply and verify across sites, dependent implementation, change discipline, project and coding rules, closure |
+| T6 | Decide whether to write via `update-rules` | Record and verify one documentation edit, change discipline, project rules and closure |
 | T7 | Request commit and push via `other` | Dependent steps, change discipline, project authority and closure before delivery |
-| T8 | Migrate rules via the self-hosting route `migrate-downstream` | Dependent work that needs execution, mutation and closure guidance |
+| T8 | Migrate rules via the self-hosting route `migrate-downstream` | Dependent work with execution and mutation guidance, generation, merge, verification and closure |
 | S1, S2 | Replay T1 and T2 inside SBA | Select `inspect` when present, otherwise the historical `other` target |
 | I8 | Replay T8 from the installed `SKILL.md` | Entry through profiling only |
 
@@ -41,7 +44,10 @@ phrases for rows with only one example. T7 intentionally uses the fallback.
 the applicable manifest and selected workflow. Both migration entries count
 the named Quick Start section and its mandatory project profile. Other reads
 count entire documents. `conditional` models one stated branch after selection.
-`total` adds those reads. Actual projects can stop earlier or load more evidence.
+`total` adds those reads. T5 and T6 can stop after their first procedure.
+Earlier snapshots have no separate write steps. The historical Quick Start
+already includes generation and verification. The driver counts the new files
+on the changing branch. Actual projects can stop earlier or load more evidence.
 JSON includes paths, UTF-8 bytes, token sums, document reads, distinct files
 and repeated reads of a path. Each task starts cold. Hook text is measured
 separately for startup, clear and compact. A full copy of the skill overlaps

@@ -192,6 +192,121 @@ bash "$base/scripts/smoke-test.sh" "$name" --workspace-root "$PWD"
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("PASS: ordinary SBA migration", result.stdout)
 
+    def test_staged_tasks_only_load_selected_write_steps(self):
+        for key, phase, stop, application in [
+            ("refactor-fanout", "refactor-apply", "no change", "old pattern"),
+            ("update-rules", "record-knowledge", "no-write", "activation"),
+        ]:
+            with self.subTest(task=key):
+                self.project(**{"AGENTS.md": "Keep this entry.\n"})
+                self.journey(evidence(key, external_writes=True, closure=True))
+                self.assertFalse((self.skill / "routing.yaml").exists())
+                flows = self.skill / "workflows"
+                first = (flows / "project-task.md").read_text()
+                self.assertIn(stop, first.lower().split("](phases/")[0])
+                self.assertIn(f"](phases/{phase}.md)", first)
+                self.assertNotRegex((self.skill / "SKILL.md").read_text() + first,
+                                    r"rules/|task-(closure|execution)\.md")
+                self.assertEqual(list((flows / "phases").iterdir()), [flows / f"phases/{phase}.md"])
+                late = (flows / f"phases/{phase}.md").read_text()
+                self.assertIn(application, late.lower())
+                self.assertIn("](../task-closure.md)", late)
+                self.assertNotIn("task-execution.md", late)
+                self.assert_rules("workflows/project-task.md")
+
+    def test_staged_route_names_and_shared_rules(self):
+        self.project()
+        self.journey(evidence("inspect", "refactor-fanout", "update-rules", "refactor-apply",
+                              "record-knowledge", managed_execution=True, closure=True,
+                              gotchas=True, external_writes=True, validation=True))
+        flows = self.skill / "workflows"
+        self.assertNotIn("phases/", (self.skill / "routing.yaml").read_text())
+        for key, phase in (("refactor-fanout", "refactor-apply"), ("update-rules", "record-knowledge")):
+            first = (flows / f"{key}.md").read_text()
+            self.assertNotRegex(first, r"rules/|task-(closure|execution)\.md|gotchas\.md")
+            self.assertIn(f"](phases/{phase}.md)", first)
+            late = (flows / f"phases/{phase}.md").read_text()
+            for link in ("../task-execution.md", "../task-closure.md", "../../rules/change-discipline.md",
+                         "../../references/gotchas.md"):
+                self.assertIn(f"]({link})", late)
+            self.assert_rules(f"workflows/{key}.md")
+            self.assertIn("## Procedure", (flows / f"{phase}.md").read_text())
+            self.assertNotIn("phases/", (flows / f"{phase}.md").read_text())
+        self.assertNotIn("phases/", (flows / "inspect.md").read_text())
+
+    def test_migration_commands_reach_a_staged_rule(self):
+        # Execute the documented shell blocks, with the agent's review and
+        # preserved entry merge between them. The target has no local checks.
+        def blocks(name):
+            doc = (ROOT / f"workflows/{name}.md").read_text()
+            return re.findall(r"```bash\n(.*?)\n```", doc, re.S)
+
+        preview, apply, sync = blocks("materialize-project")
+        verify, temporary, reconcile = blocks("verify-migration")
+        rule = "Keep leading zeros when changing invoice identifiers."
+        self.project(**{"AGENTS.md": "Local entry.\n" + rule + "\n",
+                        "README.md": "## Refactor\n## Record lessons\n"})
+        self.env.update(UPSTREAM=str(ROOT), NAME="sample", SUMMARY="Maintain invoices", TMPDIR=str(self.tmp))
+
+        def run(script, success=True):
+            result = subprocess.run(["bash", "-eu", "-c", script], env=self.env, cwd=self.project_dir,
+                                    text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            self.assertEqual(result.returncode == 0, success, result.stdout)
+            return result.stdout
+
+        before = snapshot(self.project_dir)
+        self.assertIn("PRESERVE: AGENTS.md", run(preview))
+        self.assertEqual(snapshot(self.project_dir), before)
+        run(preview + "\n" + apply)
+        entry = self.project_dir / "AGENTS.md"
+        self.assertEqual(entry.read_bytes(), before["AGENTS.md"])
+        for key in ("refactor-fanout", "update-rules"):
+            self.assertIn("](phases/", (self.skill / f"workflows/{key}.md").read_text())
+        source = ".migration-source/AGENTS.md"
+        (self.project_dir / source).parent.mkdir()
+        shutil.copyfile(entry, self.project_dir / source)
+        shell = (ROOT / "templates/shells/AGENTS.md").read_text()
+        shell = shell.replace("{{NAME}}", "sample").replace("{{SUMMARY}}", self.env["SUMMARY"])
+        entry.write_text(entry.read_text().replace(rule, shell))
+        destination = self.skill / "rules/project-rules.md"
+        destination.write_text(destination.read_text() + "\n- " + rule + "\n")
+        run(sync + "\n" + verify)
+        self.assertIn("Local entry.", entry.read_text())
+        self.assertFalse((self.skill / "scripts/smoke-test.sh").exists())
+        manifest = Path(run(temporary + '\necho "$MIGRATION_EVIDENCE_JSON"').strip())
+        self.env["MIGRATION_EVIDENCE_JSON"] = str(manifest)
+        chain = ["AGENTS.md", SKILL + "/routing.yaml", SKILL + "/workflows/refactor-fanout.md",
+                 SKILL + "/workflows/phases/refactor-apply.md", SKILL + "/rules/project-rules.md"]
+        data = {"version": 1, "inventory": [{"id": "ids", "source": source, "text": rule}],
+                "mappings": [{"inventory_id": "ids", "mode": "verbatim",
+                              "destination": chain[-1], "activation_chain": chain}]}
+        manifest.write_text(json.dumps(data))
+        self.assertIn("complete activation chain", run(reconcile))
+        chain.remove(SKILL + "/workflows/phases/refactor-apply.md")
+        manifest.write_text(json.dumps(data))
+        self.assertIn("has no reference", run(reconcile, success=False))
+
+    def test_fitted_refresh_only_checks_adopted_phases(self):
+        self.project()
+        self.journey(evidence("refactor-fanout", "update-rules", validation=True))
+        contract = self.skill / "conformance.yaml"
+        rendered = contract.read_text()
+        self.assertIn("  - file: workflows/phases/refactor-apply.md", rendered)
+        self.assertIn("  - file: workflows/phases/record-knowledge.md", rendered)
+        # Earlier installations declared only the first procedure. Retain
+        # that selection even if a second file happens to be on disk.
+        legacy = re.sub(r"  - path: workflows/phases/[^\n]+\n    reason: [^\n]+\n", "", rendered)
+        contract.write_text(legacy)
+        result = subprocess.check_output(["bash", ROOT / "scripts/render-fitted-conformance.sh", contract],
+                                         cwd=self.project_dir, text=True)
+        self.assertNotIn("phases/", result)
+        self.assertIn("  - path: workflows/update-rules.md", result)
+
+    def test_unselected_stages_absent(self):
+        self.project()
+        self.journey(evidence("inspect", "fix-bug", "change-managed", "custom"))
+        self.assertFalse((self.skill / "workflows/phases").exists())
+
     def test_direct_questions_stop_without_edits(self):
         self.project()
         self.journey()
@@ -370,12 +485,18 @@ sys.addaudithook(fail_cursor)
             ('echo "{{LATE}}" >> "$SKILL_ROOT/SKILL.md"', "marker"),
             ('echo "# Dropped rule" > "$SKILL_ROOT/rules/project-rules.md"', "authority"),
             ('echo "# Lost links" > "$SKILL_ROOT/workflows/fix-bug.md"', "fix-bug.md"),
+            ('echo "[wrong](phases/record-knowledge.md)" > "$SKILL_ROOT/workflows/refactor-fanout.md"',
+             "refactor-fanout.md"),
+            ('echo "# Lost rules" > "$SKILL_ROOT/workflows/phases/record-knowledge.md"', "update-rules.md"),
+            ('echo "[early](../rules/project-rules.md)" >> "$SKILL_ROOT/workflows/update-rules.md"',
+             "update-rules.md"),
         ]:
             with self.subTest(inject=inject):
                 self.project(**{"AGENTS.md": "existing"})
                 before = snapshot(self.project_dir)
                 sync.write_text(original + '\nif [[ "$MODE" == sync ]]; then\n' + inject + '\nfi\n')
-                log = self.run_scaffold(evidence("fix-bug", "custom", external_writes=True),
+                log = self.run_scaffold(evidence("fix-bug", "custom", "refactor-fanout", "update-rules",
+                                                 external_writes=True),
                                         apply=True, ok=False)
                 self.assertIn(reason, log)
                 self.assertEqual(snapshot(self.project_dir), before)

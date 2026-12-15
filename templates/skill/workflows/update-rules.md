@@ -85,6 +85,17 @@ For requests such as `记录一下`, `更新规则`, `这个以后要注意`, or
 
 If the input type is already known, skip this dispatcher and enter the typed owner directly.
 
+### When the project has no separate input owners
+
+<!-- FITTED_START -->
+1. Separate confirmed user intent, verified failure and accepted procedure
+   from inference. Skip personal preferences and one-offs. A new ordinary
+   lesson needs two of three traits — repeatable, costly, non-obvious.
+2. Compare nearby entries by meaning and cause. If unsupported or already
+   covered by active guidance, report `no-write` and stop. For a supported
+   gap, correction, retirement or missed trigger, [record and verify](phases/record-knowledge.md).
+<!-- FITTED_END -->
+
 ## Workflow Boundaries
 
 [`task-closure.md`](task-closure.md) owns the Trigger Policy, Closure steps, Rationalizations, Red Flags, AAR questions, readiness, and completion. [`maintain-docs.md`](maintain-docs.md) owns full-file reorganization, split/merge, index admission, line/load-reason audits, and path-integrity mechanics. Rule Update owns durable reconciliation and activation, not those lifecycle or structural procedures.

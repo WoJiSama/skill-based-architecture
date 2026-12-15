@@ -124,6 +124,18 @@ if "workflows/change-managed.md" in selected:
         "`requirement-ready`", "Task Anchor", "`implementation-ready`",
         "derive the implementation Plan", "make one risk-sized change",
     ])
+# Existing projects with the old single-document procedures keep their own
+# contract until the project adopts both parts of a staged workflow.
+for route, phase, stop, proof in (
+    ("refactor-fanout", "refactor-apply", "no change", ["old pattern", "cross-batch regression"]),
+    ("update-rules", "record-knowledge", "no-write", ["activation", "external write authority"]),
+):
+    entry = f"workflows/{route}.md"
+    continuation = f"phases/{phase}.md"
+    if {entry, f"workflows/{continuation}"} <= selected:
+        section(entry, must_contain_in_order=[stop, f"]({continuation})"],
+                must_not_contain=["](../rules/", "](task-execution.md)", "](task-closure.md)"])
+        section(f"workflows/{continuation}", must_contain=proof)
 if "workflows/update-upstream.md" in selected:
     section("workflows/update-upstream.md", must_contain=[
         "local manifest is the project selection boundary",

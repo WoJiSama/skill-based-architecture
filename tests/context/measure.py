@@ -16,6 +16,8 @@ SKILL = "skills/sample/"
 SELF = "references/self-hosting-routing.yaml"
 QUICK = "WORKFLOW.md#quick-start"
 PROFILE = "templates/skill/workflows/profile-project.md"
+MATERIALIZE = "workflows/materialize-project.md"
+VERIFY = "workflows/verify-migration.md"
 INSPECT = "templates/skill/workflows/inspect.md"
 TASKS = {
     "T1": ("inspect", "帮我看一下这段代码是做什么的"),
@@ -34,11 +36,12 @@ CHANGE = "rules/change-discipline.md"
 PROJECT = "rules/project-rules.md"
 CODE = "rules/coding-standards.md"
 CLOSE = "workflows/task-closure.md"
+PHASES = {"T5": "workflows/phases/refactor-apply.md",
+          "T6": "workflows/phases/record-knowledge.md"}
 BRANCHES = {
     **dict.fromkeys(("T3", "T4", "T5"), (MANAGED, CHANGE, PROJECT, CODE, CLOSE)),
     "T6": [CHANGE, PROJECT, CLOSE],
     "T7": [MANAGED, CHANGE, PROJECT, CLOSE],
-    "T8": ["templates/skill/" + path for path in (MANAGED, CHANGE, CLOSE)],
 }
 
 
@@ -116,6 +119,14 @@ def check_generated(project, key, workflow, later):
         require("read-only" in body.lower() and "task-closure.md" not in body,
                 f"{key} should stop after findings")
         return
+    if key in PHASES:
+        phase = SKILL + PHASES[key]
+        link = os.path.relpath(phase, Path(workflow).parent)
+        require(later[0] == phase and re.findall(r"\]\(([^)]+)\)", body) == [link],
+                f"{key} must defer write guidance until {link}")
+        stop = "no change" if key == "T5" else "no-write"
+        require(stop in body.lower().split(f"]({link})")[0], f"{key} missing early stop")
+        workflow, later = phase, later[1:]
     for path in later:
         owner = SKILL + CHANGE if path in (SKILL + CODE, SKILL + PROJECT) else workflow
         link = os.path.relpath(path, Path(owner).parent)
@@ -138,15 +149,32 @@ def measure_paths(root, project, check):
         require(route == "other" or prompt in row, f"lost trigger for {key}")
         workflow = SKILL + target
         later = [SKILL + path for path in BRANCHES.get(key, [])]
+        if key in PHASES and (project / SKILL / PHASES[key]).is_file():
+            later.insert(0, SKILL + PHASES[key])
         if check:
             check_generated(project, key, workflow, later)
         cases[key] = (project, route, workflow, first + [workflow], later)
 
     first, rows = entry(root, "", SELF, check)
+    quick = read(root, QUICK)
     require("migrate-downstream" in rows and rows["migrate-downstream"][0] == QUICK
-            and PROFILE in read(root, QUICK),
-            "missing Quick Start route or profile")
-    cases["T8"] = (root, "migrate-downstream", QUICK, first + [QUICK, PROFILE], BRANCHES["T8"])
+            and PROFILE in quick, "missing Quick Start route or profile")
+    if check:
+        links = re.findall(r"\]\(([^)]+)\)", quick)
+        steps = (PROFILE, MATERIALIZE, VERIFY)
+        require([link for link in links if link in steps] == list(steps),
+                "migration must profile before materialization and verification")
+        early = quick + read(root, PROFILE)
+        require(all(term not in early
+                    for term in ("scaffold-downstream.sh", "smoke-test.sh", "check-migration-evidence.sh")),
+                "migration loads later commands during profiling")
+        require("](verify-migration.md)" in read(root, MATERIALIZE), "missing verification handoff")
+    # Earlier snapshots inline these commands in Quick Start. Count each new
+    # document in the changing branch even when measuring without --check.
+    later = ["templates/skill/" + path for path in (MANAGED, CHANGE)]
+    later.extend(path for path in (MATERIALIZE, VERIFY) if (root / path).is_file())
+    later.append("templates/skill/" + CLOSE)
+    cases["T8"] = (root, "migrate-downstream", QUICK, first + [QUICK, PROFILE], later)
     route = "inspect" if "inspect" in rows else "other"
     workflow = rows[route][0]
     if check:

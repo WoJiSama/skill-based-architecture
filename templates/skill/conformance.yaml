@@ -411,6 +411,8 @@ required_sections:
       - "### Activation Check"
       - "### Placement and Generalization"
       - "### Synchronization and Verification"
+      - "no-write` and stop"
+      - "](phases/record-knowledge.md)"
       - "## Ambiguous Request Dispatcher"
       - "Select exactly one execution owner"
       - "No authority expanded"
@@ -422,6 +424,12 @@ required_sections:
       - "## Ordinary Recording Threshold"
       - "## Accepted Workflow-Distillation Input"
       - "frozen Plan provenance"
+
+  - file: workflows/phases/record-knowledge.md
+    must_contain:
+      - "first occurrence"
+      - "Check activation"
+      - "external write authority"
 
   - file: workflows/rule-update/business-truth.md
     must_contain:
@@ -795,7 +803,19 @@ required_sections:
       - "Pervasive reverse-question — default habit"
       - "directly `spawn_agent`"
 
+  - file: workflows/phases/refactor-apply.md
+    must_contain:
+      - "at least five independent sites"
+      - "old pattern"
+      - "cross-batch regression"
+      - "subagent-orchestration.md"
+      - "task-closure.md"
+
   - file: workflows/refactor-fanout.md
+    must_contain_in_order:
+      - "source of truth"
+      - "no change"
+      - "](phases/refactor-apply.md)"
     must_not_contain:
       - "batch by physical region anyway to enable parallel dispatch"
       - "Full test suite passes"
