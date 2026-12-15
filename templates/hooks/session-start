@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
-# session-start — re-inject the smallest skill router at startup/clear/compact.
+# session-start — give one recovery pointer after clear/compact.
 # Adapted from obra/superpowers (hooks/session-start) with attribution.
-#
-# The agent's context is summarized on /clear and /compact. Without this hook,
-# the router and Task Closure Protocol can drift out of memory. This hook reads
-# exactly one router file and emits it back into the agent's context window in
-# the JSON shape each harness expects. It never injects every skill.
+# Leave fresh sessions to the native entry. Never emit the router body.
 #
 # Install (Claude Code):  copy script to .claude/hooks/ and config to .claude/settings.json
 # Install (Cursor):       copy script to .cursor/hooks/ and config to .cursor/hooks.json
@@ -41,7 +37,7 @@ pick_skill_path() {
     fi
   done
 
-  # Single-skill fallback: safe because it injects exactly one SKILL.md.
+  # Single-skill fallback: only one possible router.
   shopt -s nullglob
   local -a skill_files=(skills/*/SKILL.md)
   shopt -u nullglob
@@ -60,21 +56,34 @@ if [[ -z "$INJECT_PATH" ]]; then
   exit 0
 fi
 
-# JSON-escape the router body.
-SKILL_BODY=$(python3 -c '
+HINT=$(python3 -c '
 import json, sys
-with open(sys.argv[1], "r") as f:
-    print(json.dumps(f.read()))
+# Older installations may still match every SessionStart, including startup.
+raw = "" if sys.stdin.isatty() else sys.stdin.read().strip()
+if raw:
+    try:
+        event = json.loads(raw)
+    except ValueError:
+        sys.exit(0)
+    if not isinstance(event, dict) or event.get("source") not in (None, "clear", "compact"):
+        sys.exit(0)
+print(json.dumps(
+    "Resume the current request, workflow and necessary evidence. "
+    "If routing was lost, recover it from `" + sys.argv[1] + "`. "
+    "Select a new route only for a new task."
+))
 ' "$INJECT_PATH")
+
+[[ -n "$HINT" ]] || exit 0
 
 case "$HARNESS" in
   cursor)
-    printf '{"additional_context": %s}\n' "$SKILL_BODY"
+    printf '{"additional_context": %s}\n' "$HINT"
     ;;
   claude|claude-code)
-    printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":%s}}\n' "$SKILL_BODY"
+    printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":%s}}\n' "$HINT"
     ;;
   copilot|opencode|gemini|*)
-    printf '{"additionalContext": %s}\n' "$SKILL_BODY"
+    printf '{"additionalContext": %s}\n' "$HINT"
     ;;
 esac

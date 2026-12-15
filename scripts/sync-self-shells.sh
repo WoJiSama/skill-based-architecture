@@ -2,9 +2,10 @@
 # Generate self-hosting thin shells from a single source.
 #
 # Sources (upstream-only):
-#   references/self-hosting-shell-base.md   common body (Auto-Triggers + Red Flags)
+#   SKILL.md                               Session Discipline bootstrap
+#   references/self-hosting-shell-base.md   conditional protocol triggers
 #   references/self-hosting-shells.yaml     per-harness frontmatter / title / opening / appended
-#   references/self-hosting-routing.yaml    routing manifest (validated; block text hardcoded below)
+#   references/self-hosting-routing.yaml    routing manifest (validated)
 #
 # Targets:
 #   AGENTS.md, CLAUDE.md, CODEX.md, GEMINI.md, .cursor/rules/workflow.mdc
@@ -17,12 +18,8 @@
 # Usage: scripts/sync-self-shells.sh [--check]
 #   --check : diff generated content against on-disk, non-zero exit on drift.
 #
-# Why a generator: see UPSTREAM-CHANGES.md 2026-05-12 "self-hosting shell generator"
-# entry. The four root shells must contain literal protocol content (the
-# "soft-pointer-only shell" pitfall in SKILL.md § Common Pitfalls forbids
-# delegating to "go read X" since harness context-compaction can drop it).
-# Maintaining 4-5 near-identical files by hand drifts; generation makes "they
-# stay in sync" a machine invariant.
+# Copy the active lookup rule, never route rows or a second instruction to
+# reopen the same entry on every task.
 
 set -euo pipefail
 
@@ -40,7 +37,7 @@ SHELLS_YAML="$ROOT/references/self-hosting-shells.yaml"
 BASE_MD="$ROOT/references/self-hosting-shell-base.md"
 CURSOR_REG="$ROOT/.cursor/skills/skill-based-architecture/SKILL.md"
 
-for f in "$ROUTING" "$SHELLS_YAML" "$BASE_MD"; do
+for f in "$ROOT/SKILL.md" "$ROUTING" "$SHELLS_YAML" "$BASE_MD" "$CURSOR_REG"; do
   [[ -f "$f" ]] || { echo "Missing source: $f" >&2; exit 1; }
 done
 
@@ -58,20 +55,13 @@ mode = sys.argv[6]
 START = '<!-- SELF_ROUTING_BLOCK_START -->'
 END = '<!-- SELF_ROUTING_BLOCK_END -->'
 
-# Routing block text is hardcoded. The manifest at routing_yaml is validated
-# for existence + path health, but the literal block shown to agents stays
-# stable across manifest content edits. To change the block text itself, edit
-# this constant.
-ROUTING_BLOCK = """## Quick Routing (survives context truncation)
-
-Task routes live in `references/self-hosting-routing.yaml`.
-
-For every new task:
-1. Read `SKILL.md`.
-2. Read `references/self-hosting-routing.yaml`.
-3. Match exactly one route by `labels`, `trigger_examples`, and task intent; if none matches, use `other`.
-4. Follow only that route's `workflow`; the route does not preload project knowledge.
-5. Let the workflow inspect the smallest evidence that can decide the next action, then pull later knowledge only when that unresolved decision requires it."""
+heading = "## Session Discipline\n"
+skill_text = (root / "SKILL.md").read_text()
+if skill_text.count(heading) != 1:
+    raise SystemExit("Expected one SKILL.md Session Discipline section")
+ROUTING_BLOCK = heading + skill_text.split(heading, 1)[1].split("\n## ", 1)[0].rstrip()
+if "references/self-hosting-routing.yaml" not in ROUTING_BLOCK:
+    raise SystemExit("SKILL.md Session Discipline must name the routing source")
 
 
 def clean(value: str) -> str:
@@ -113,23 +103,17 @@ def parse_routing_manifest():
     ids = [task.get("id", "") for task in tasks]
     if len(ids) != len(set(ids)):
         raise SystemExit("self-hosting-routing.yaml has duplicate task ids")
-    if "other" not in ids:
-        raise SystemExit("self-hosting-routing.yaml is missing fallback task id: other")
+    for needed in ("inspect", "other"):
+        if needed not in ids:
+            raise SystemExit(f"self-hosting-routing.yaml is missing task id: {needed}")
     errors = []
     for task in tasks:
-        refs = []
-        workflow = task.get("workflow", "")
-        if workflow:
-            refs.append(workflow)
-        for ref in refs:
-            if "FILL:" in ref or ref.startswith("Check "):
-                continue
-            path = ref.split("#", 1)[0]
-            if path != "WORKFLOW.md" and not path.startswith(("workflows/", "templates/skill/workflows/")):
-                errors.append(f"{task.get('id')}: workflow must select a real procedure: {ref}")
-                continue
-            if not (root / path).exists():
-                errors.append(f"{task.get('id')}: missing route target: {ref}")
+        ref = task.get("workflow", "")
+        path = ref.split("#", 1)[0]
+        if path != "WORKFLOW.md" and not path.startswith(("workflows/", "templates/skill/workflows/")):
+            errors.append(f"{task['id']}: workflow must select a real procedure: {ref}")
+        elif not (root / path).is_file():
+            errors.append(f"{task['id']}: missing route target: {ref}")
     if errors:
         for error in errors:
             print(f"FAIL: {error}")
@@ -235,20 +219,17 @@ def compose_shell(entry, base_body):
 
 
 def update_cursor_registration():
-    if not cursor_reg.exists():
-        return None
     text = cursor_reg.read_text()
     replacement = f"{START}\n{ROUTING_BLOCK}\n{END}"
-    if START in text and END in text:
-        before = text.split(START, 1)[0]
-        after = text.split(END, 1)[1]
-        return before + replacement + after
-    return None
+    if text.count(START) != 1 or text.count(END) != 1 or text.index(START) > text.index(END):
+        raise SystemExit(f"Invalid routing markers in {cursor_reg.relative_to(root)}")
+    return text.split(START, 1)[0] + replacement + text.split(END, 1)[1]
 
 
 parse_routing_manifest()
 shells = parse_shells()
 base_body = base_md.read_text()
+cursor_new = update_cursor_registration()
 
 failed = False
 
@@ -269,17 +250,14 @@ for entry in shells:
         target.write_text(new_text)
         print(f"synced {rel}")
 
-cursor_new = update_cursor_registration()
-if cursor_new is not None:
-    old_text = cursor_reg.read_text()
-    if cursor_new == old_text:
-        print(f"OK: {cursor_reg.relative_to(root)}")
-    elif mode == "check":
-        print(f"DRIFT: {cursor_reg.relative_to(root)}")
-        failed = True
-    else:
-        cursor_reg.write_text(cursor_new)
-        print(f"synced {cursor_reg.relative_to(root)} (routing block only)")
+if cursor_new == cursor_reg.read_text():
+    print(f"OK: {cursor_reg.relative_to(root)}")
+elif mode == "check":
+    print(f"DRIFT: {cursor_reg.relative_to(root)}")
+    failed = True
+else:
+    cursor_reg.write_text(cursor_new)
+    print(f"synced {cursor_reg.relative_to(root)} (routing block only)")
 
 if failed:
     print("\nRun: bash scripts/sync-self-shells.sh")

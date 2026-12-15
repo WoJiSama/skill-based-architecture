@@ -1,15 +1,15 @@
-# Canonical self-hosting routing manifest
-#
-# This repo is self-hosting: formal skill docs live at repo root rather than
-# under skills/<name>/. Root harness files (AGENTS / CLAUDE / CODEX / GEMINI /
-# .cursor/rules/workflow.mdc) are generated from this manifest plus
-# references/self-hosting-shell-base.md and references/self-hosting-shells.yaml.
-# Edit any of those, then run:
-#
-#   bash scripts/sync-self-shells.sh
-#   bash scripts/check-self-shells.sh
-
+# Self-hosting routes. After changes run bash scripts/sync-self-shells.sh and bash scripts/check-self-shells.sh.
 tasks:
+  - id: inspect
+    labels:
+      en: Read-only investigation, explanation or review
+      zh: 只读排查、解释或评审
+    workflow: templates/skill/workflows/inspect.md
+    trigger_examples:
+      - 先查原因，不要改文件
+      - 看看之前有没有相关 rules 或 pitfalls
+      - explain why this route was selected
+
   - id: migrate-downstream
     labels:
       en: Migrate a downstream project's rules to skill-based architecture
@@ -36,6 +36,7 @@ tasks:
       en: Add or revise a skill principle, rule, or reference doc
       zh: 新增或修改 skill 原则 / 规则 / reference 文档
     workflow: templates/skill/workflows/update-rules.md
+    note: For a principle, pitfall or placement decision consult the relevant section of references/skill-design.md
     trigger_examples:
       - 加一条核心原则
       - 修改 skill 设计原则或规则
@@ -103,7 +104,6 @@ tasks:
     trigger_examples:
       - 需求已经确认,制定实现 plan
       - 根据已确认需求规划怎么落地
-      - 看看之前有没有相关 rules 或 pitfalls
       - draft an implementation plan from this requirement
 
   - id: distill-plan-conclusions
@@ -130,6 +130,6 @@ tasks:
     labels:
       en: Other
       zh: 其他任务
-    workflow: WORKFLOW.md
+    workflow: templates/skill/workflows/inspect.md
     trigger_examples:
       - 其他没有明确路由的任务

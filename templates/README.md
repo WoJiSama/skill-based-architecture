@@ -17,6 +17,26 @@ template files with placeholder frontmatter under `templates/` makes them look
 like broken real skills. The materializer selects one carrier, renders it as
 the downstream `SKILL.md`, and leaves unselected sources upstream.
 
+## Shared workflow steps
+
+First materialization uses one temporary file map for preview, rendering,
+staging checks and apply. The agent may supply reviewed session evidence with
+`--evidence`. The project keeps its generated Markdown, manifest and selected
+tools in version control. No running SBA process is required.
+
+The same marked-section reader selects the entry body in
+`SKILL.single.md.template` or `SKILL.routed.md.template`. A direct entry for
+one separate procedure needs only a link and its actual triggers.
+
+For `inspect` (also `inspect-code`), `fix-bug`, `change-managed` and
+`receiving-review`, edit the steps between `<!-- FITTED_START -->` and
+`<!-- FITTED_END -->` in the matching workflow. Keep those steps standalone.
+The generator removes the markers and links only selected rule and lifecycle
+owners. The surrounding guidance belongs to the full catalog. Generic tasks
+use `light-task.md.template`. A single procedure can still use
+`workflows/project-task.md` with its task-specific steps. Run
+`python3 tests/generation/check.py` from the upstream root after edits.
+
 ## Layout
 
 ```
@@ -45,7 +65,7 @@ templates/
 │   ├── .cursor/rules/workflow.mdc
 │   └── .cursor/skills/{{NAME}}/SKILL.md.template
 ├── hooks/                    → optional hooks only for a harness that adopts them
-│   ├── session-start              (bash, per-harness JSON branching — re-inject one router)
+│   ├── session-start              (bash, per-harness JSON branching — point to one router after clear or compact)
 │   ├── workflow-state             (bash, UserPromptSubmit — inject one active workflow hint)
 │   ├── hooks.json                 (Claude Code settings fragment — SessionStart + UserPromptSubmit)
 │   ├── hooks-cursor.json          (Cursor config — same as above, per-harness wiring)

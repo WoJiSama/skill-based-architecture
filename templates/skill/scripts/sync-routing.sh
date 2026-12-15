@@ -385,12 +385,12 @@ if schema_errors:
 
 def format_always_skill(reads):
     if not reads:
-        return "None by default; workflows load knowledge at evidence and phase boundaries."
+        return "None by default."
     return "\n".join(f"{idx}. `{item}`" for idx, item in enumerate(reads, 1))
 
 def format_always_shell(reads):
     if not reads:
-        return "- None by default; workflows load knowledge at evidence and phase boundaries."
+        return "- None by default."
     return "\n".join(f"- `skills/{name}/{item}`" for item in reads)
 
 summary_block = "- For each new task, read `routing.yaml`, match exactly one route by `labels`, `trigger_examples`, and task intent, fall back to `other`, and follow only that route's `workflow`. A task route does not preload knowledge."
@@ -406,75 +406,41 @@ request_owner_block = (
     else ""
 )
 
-bootstrap_block = f"""Task routes live in `skills/{name}/routing.yaml`.
+bootstrap_block = f"""For each new task, read `skills/{name}/routing.yaml` and honor `always_read`.
+Match exactly one route by intent, `labels` and `trigger_examples` (fallback `other`).
+Follow only its `workflow`. The task route does not preload knowledge.
+Start with the smallest deciding evidence. Load rules and checks only when needed."""
+if template_mode or domain_manifest.is_file():
+    bootstrap_block += f"""
+For an explicit business-rule request, a Plan naming its domain owner or an unresolved
+business decision, consult optional `skills/{name}/domain-routing.yaml`.
+Keywords identify candidates only. A Plan alone does not activate a domain.
+Append one relevant owner by default and retain the task workflow."""
 
-For every new task:
-1. Read `skills/{name}/routing.yaml`.
-2. Match exactly one task route by `labels`, `trigger_examples`, and task intent; if none matches, use `other`.
-3. Follow only that route's `workflow`; the task route does not preload knowledge.
-4. Let the workflow inspect the smallest evidence that can decide the next action.
-5. Only when an explicit business-rule request, a source Plan already declares the applicable business-domain owner, or evidence proves an unresolved decision is business-bearing, read optional `skills/{name}/domain-routing.yaml`. Read a governing source Plan directly through its workflow; its existence alone does not activate a domain. Keywords identify candidates only. Append one domain owner's reads by default; never replace the task workflow.
-6. Load mutation, testing, managed-execution, and closure contracts only when their phase begins."""
-
-# Single source for the behavioral triggers duplicated across every thin shell.
-# Owner-specific hooks are emitted only when the formal owner exists.
-new_task_trigger = (
-    "- **New task in same session** → always re-match the route from canonical "
-    "`routing.yaml`. After a route change, read the new workflow; after compaction, "
-    "recover only the current workflow and decision-relevant evidence. Only one clear "
-    "read-only or fixed-contract maintenance action/check with no new desired behavior "
-    "executes directly."
-)
-if execution_owner.exists():
-    new_task_trigger += (
-        " A request that adds or changes user-visible behavior, a business flow/state, "
-        f"or an external contract follows `skills/{name}/workflows/task-execution.md`, "
-        "first reaches requirement-ready; if desired meaning is incomplete, it returns "
-        "current understanding, real risk/conflict, and the minimum normative question "
-        "without an implementation Plan. It then establishes a Task Anchor, proves the "
-        "current owner and Current -> Target until implementation-ready, and only afterward "
-        "derives a concise harness-native Plan before mutation. Present only useful alignment, "
-        "do not repeat visible steps in chat, and run the compact Anchor Checkpoint "
-        "before each main step."
+# Keep the trigger here. The selected workflow owns the procedure.
+behavior_lines = [
+    "- After compaction recover the current workflow and relevant evidence. "
+    "Questions and diagnosis stay read-only. Preserve local instructions and stay within scope.",
+    "- Only one clear read-only or fixed-contract maintenance action runs directly. "
+    "Changes to behavior, business flows/state or contracts require "
+    "`requirement-ready -> Task Anchor -> implementation-ready -> Native Plan -> mutation`. "
+    "If unclear, give the current understanding, risk and minimum open question before planning. "
+    "Run the Anchor Checkpoint before each main step and do not repeat visible steps in chat.",
+]
+if execution_owner.is_file():
+    behavior_lines[-1] += f" See `skills/{name}/workflows/task-execution.md` for managed work."
+if closure_owner.is_file():
+    behavior_lines.append(
+        f"- Before any requested commit/push/MR/deploy/publish delivery or completing "
+        f"a change, follow `skills/{name}/workflows/task-closure.md`. "
+        "`Ready for Delivery` still requires verified delivery when requested."
     )
 else:
-    new_task_trigger += (
-        " A request that adds or changes user-visible behavior, a business flow/state, "
-        "or an external contract first makes the goal, scope/preservation, decision-bearing "
-        "flow/rules, and observable acceptance concrete. If incomplete, ask only the minimum "
-        "normative question; once ready, prove Current -> Target before deriving a concise "
-        "implementation Plan and create no second planning record."
-    )
-new_task_trigger += (
-    " This is Session recitation, not planning-file persistence. Can't tell if context "
-    "compacted? Re-read the current workflow."
-)
-
-behavior_lines = ["## Auto-Triggers", "", new_task_trigger]
-if closure_owner.exists():
-    behavior_lines.append(
-        f"- Before any requested commit/push/MR/deploy/publish delivery, or before "
-        f"declaring any non-trivial task complete → enter Task Closure Protocol "
-        f"(see `skills/{name}/workflows/task-closure.md`); `Ready for Delivery` is not completion"
-    )
+    behavior_lines.append("- Deliver only when authorized and verify the requested artifact.")
 behavior_lines.append(
-    f'- When user asks to "record/save/remember" something → project-level knowledge '
-    f"goes to `skills/{name}/` docs; personal preferences go to agent memory"
+    f"- When asked to record knowledge, keep project rules in `skills/{name}/` "
+    "and personal preferences in agent memory."
 )
-if closure_owner.exists():
-    closure_text = closure_owner.read_text()
-    anchor = (
-        " § Rationalizations to Reject"
-        if re.search(r"^#{1,6}\s+Rationalizations to Reject\s*$", closure_text, re.MULTILINE)
-        else ""
-    )
-    behavior_lines.extend([
-        "",
-        "## Red Flags — STOP",
-        "",
-        f'- "Just this once I\'ll skip the AAR" → stop. See '
-        f"`skills/{name}/workflows/task-closure.md`{anchor}.",
-    ])
 behavior_block = "\n".join(behavior_lines)
 
 def validate_paths():

@@ -19,35 +19,42 @@ primary: true
   independent owner. This file is intentionally a carrier, not a profile.
 -->
 
+<!-- FILL: Adapt the task and verification to the project. Keep the fallback,
+     evidence boundary and explicit stop. Add only universal rules to Always Read. -->
+<!-- FITTED_START -->
 ## Always Read
 
-- Write user-facing messages in the user's natural language; an internal term
-  appears only with a one-sentence plain explanation at that spot, and task
-  headers use plain user-language words, never internal terms.
-
-<!-- FILL: Add only evidence that every admitted task needs before acting. -->
-- <!-- core project rule or source -->
+- Write user-facing messages in the user's natural language. Explain an
+  internal term where used and use plain language for headings.
 
 ## Common Tasks
 
-<!-- FILL: Replace these rows with the project's concrete task procedure and
-     direct verification. Keep one unambiguous fallback for other requests. -->
-- Main task: inspect the smallest relevant project evidence, make the change,
-  and run the repository-owned check before reporting completion.
-- Requirement-bearing change: first make goal, scope/preservation,
-  decision-bearing flow/rules, and observable acceptance concrete. If
-  incomplete, state the current understanding and real conflict and ask only
-  the minimum normative question. Once ready, project Goal/Done
-  When/Boundaries, prove the current owner and Current -> Target, and only then
-  derive a concise implementation Plan before mutation. Create no second
-  planning record or default Requirement file.
-- Other: identify the nearest applicable rule, make the smallest safe change,
-  and state what remains unverified.
+- Questions and diagnosis are read-only. Cite the evidence and stop.
+- Requested edits: inspect the relevant evidence, make one risk-sized change or
+  check, and run the repository-owned verification before reporting the result.
+- Requirement-bearing change: bind goal, scope, preservation, rules and
+  observable acceptance before `requirement-ready`. If desired
+  meaning is incomplete, state the current understanding and real conflict and
+  ask only the minimum normative question. Project Goal, Done When, and material
+  Boundaries into a Task Anchor, prove the current owner and Current -> Target
+  until `implementation-ready`, and only then derive an implementation Plan,
+  mutate, and prove the Requirement's observable acceptance. Keep planning
+  in the session unless a separate artifact is needed.
+- Other: identify the nearest project rule, keep the change minimal, and state
+  any unresolved evidence instead of guessing.
 
 ## Completion
 
-<!-- FILL: State the observable result, validation, and stop boundary. -->
-Do not report an intermediate command, commit, or push as the requested result.
+Report the requested result only after its fitted check and terminal state are
+verified. A successful command, commit, push, or readiness state is not a
+substitute for the requested outcome.
+
+## Recovery
+
+After interruption or compaction, recover the current request and the last
+verified boundary before acting. A later independent request is re-evaluated;
+it does not silently chain another workflow.
+<!-- FITTED_END -->
 
 ## Project Boundaries
 

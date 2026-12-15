@@ -4,14 +4,14 @@ Two hooks ship here. Both are **opt-in**. Copy the scripts and JSON for the harn
 
 | Hook | Script | Fires on | Purpose |
 |---|---|---|---|
-| SessionStart | `session-start` | startup / `/clear` / `/compact` | Re-inject one router file so routing survives context summarization |
+| SessionStart | `session-start` | `/clear` / `/compact` | Give one recovery path when routing is lost |
 | UserPromptSubmit | `workflow-state` | every user prompt | Inject one active long-workflow hint from `.skill-workflow-state` |
 
 See `SECURITY.md` for the trust boundary around hook-read files.
 
 ## SessionStart Policy
 
-The SessionStart hook injects **navigation, not the knowledge base**. It never reads every `skills/*/SKILL.md`.
+The native entry owns startup. The recovery hint names one router without reading its contents. Continue the active workflow if still known. Resolve a new task through the normal entry.
 
 Resolution order:
 

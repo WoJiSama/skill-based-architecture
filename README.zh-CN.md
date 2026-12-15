@@ -106,6 +106,10 @@ git clone https://github.com/WoJiSama/skill-based-architecture.git \
 
 > **当前 materialize 边界：**[`scaffold-downstream.sh`](scripts/scaffold-downstream.sh) 会盘点目标项目、按证据推导 `direct`、`folder` 或 `broad` 结果，并且只创建证据纳入的 Skill owner、路由、检查和 harness 入口。它不向用户暴露 tier/profile/capability/安装模式开关。项目内容填充、既有入口合并，以及 source 到 destination 的语义证据，仍由 Agent 负责，完成迁移前不能省略。
 
+**日常使用**　项目自己的 Skill 仍放在 `skills/<name>/`，跟随业务代码一起提交。简单项目直接读 `SKILL.md`。有多个流程时，入口按 `routing.yaml` 选一个流程。只读排查看证据后停止，修复任务先复现再验证，变更任务先确认目标和影响范围。只有需要时才读对应规则。
+
+**首次生成**　上游脚本需要 Bash 和 Python 3，使用标准库。每次在临时目录按同一份清单预览、渲染和检查。已有项目按[升级流程](WORKFLOW.md#upgrading-an-existing-downstream-project)合并。日常阅读项目规则无需安装 SBA 服务。维护者可用[上下文基线](tests/context/README.md)比较不同版本的读取量。
+
 ### 不使用私有仓库也能体验
 
 - 把 [`examples/simple-repo/`](examples/simple-repo/) 当作本地最小 fixture；其中故意放了互相重复的指令。
@@ -171,9 +175,12 @@ bash "$UPSTREAM/scripts/scaffold-downstream.sh" \
 bash "$UPSTREAM/scripts/scaffold-downstream.sh" \
   --target "$PWD" --name "$NAME" --summary "$SUMMARY" --apply
 
-# 只运行 materializer 实际生成的 fitted checks。
+# 在项目内只运行 materializer 实际生成的 fitted checks。
+# 缺少本地脚本时使用上游的结构检查。
 if [[ -f "skills/$NAME/scripts/smoke-test.sh" ]]; then
   bash "skills/$NAME/scripts/smoke-test.sh" "$NAME"
+else
+  bash "$UPSTREAM/templates/skill/scripts/smoke-test.sh" "$NAME" --phase 8 --workspace-root "$PWD"
 fi
 if [[ -f "skills/$NAME/routing.yaml" && -f "skills/$NAME/scripts/sync-routing.sh" ]]; then
   bash "skills/$NAME/scripts/sync-routing.sh" "$NAME" --check
@@ -231,7 +238,7 @@ SBA 使用当前 harness 已有的 Plan、工具和可选委派能力。能力�
 |---|---|
 | 迁移一个仓库 | [WORKFLOW.md](WORKFLOW.md) |
 | 理解产品边界 | [SBA Bible](docs/sba-bible.md) |
-| 理解 router 和核心原则 | [SKILL.md](SKILL.md) |
+| 理解入口和核心原则 | [SKILL.md](SKILL.md) 和 [设计原则](references/skill-design.md) |
 | 查看迁移与行为示例 | [EXAMPLES.md](EXAMPLES.md) 和 [`examples/`](examples/) |
 | 使用或维护模板 | [TEMPLATES-GUIDE.md](TEMPLATES-GUIDE.md) 和 [`templates/`](templates/) |
 | 理解验证覆盖范围 | [scripts/README.md](scripts/README.md) |

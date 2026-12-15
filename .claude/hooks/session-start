@@ -1,33 +1,29 @@
 #!/usr/bin/env bash
-# session-start — re-inject the skill-based-architecture SKILL.md on startup/clear/compact.
-#
-# This project is self-hosting: SKILL.md lives at the repo root, not under skills/.
-# The hook ensures that after /clear or /compact the routing table and Task Closure
-# Protocol don't drift out of memory.
-
+# Root shells already cover startup. Restore navigation only after context loss.
 set -euo pipefail
 
-SKILL_PATH="${SKILL_PATH:-SKILL.md}"
-HARNESS="${CLAUDE_HARNESS:-${SESSION_HARNESS:-claude}}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+[[ -f "${SKILL_PATH:-$ROOT/SKILL.md}" && -f "$ROOT/references/self-hosting-routing.yaml" ]] || exit 0
 
-if [[ ! -f "$SKILL_PATH" ]]; then
-  exit 0
-fi
-
-SKILL_BODY=$(python3 -c '
+python3 -c '
 import json, sys
-with open(sys.argv[1], "r") as f:
-    print(json.dumps(f.read()))
-' "$SKILL_PATH")
 
-case "$HARNESS" in
-  cursor)
-    printf '{"additional_context": %s}\n' "$SKILL_BODY"
-    ;;
-  claude|claude-code)
-    printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":%s}}\n' "$SKILL_BODY"
-    ;;
-  copilot|opencode|gemini|*)
-    printf '{"additionalContext": %s}\n' "$SKILL_BODY"
-    ;;
-esac
+try:
+    event = json.load(sys.stdin)
+except ValueError:
+    sys.exit(0)
+if not isinstance(event, dict) or event.get("source") not in ("clear", "compact"):
+    sys.exit(0)
+
+hint = ("Recover only the active SBA workflow and needed evidence. "
+        "For a new task match references/self-hosting-routing.yaml once. "
+        "Use inspect for read-only work and other if unmatched.")
+harness = sys.argv[1]
+if harness == "cursor":
+    payload = {"additional_context": hint}
+elif harness in ("claude", "claude-code", "codex"):
+    payload = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": hint}}
+else:
+    payload = {"additionalContext": hint}
+print(json.dumps(payload))
+' "${CLAUDE_HARNESS:-${SESSION_HARNESS:-claude}}"

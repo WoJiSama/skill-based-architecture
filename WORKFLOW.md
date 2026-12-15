@@ -17,7 +17,8 @@ The shape is an implementation result, not a user option:
 |---|---|---|
 | One small task, no independent procedure or maintenance pressure | `direct` / Single-file | `SKILL.md` owns the sole route and direct completion behavior; no empty `routing.yaml` |
 | A small rules surface or one recurring procedure | `folder` / Folder-light | Only the detected rule/procedure owners and the supported entry/registration surfaces |
-| Multiple independently selected tasks, harnesses, managed execution, Closure, fitted validation, or upstream pressure | `broad` / routed | `routing.yaml` plus only the workflows, lifecycle owners, checks, and harness surfaces admitted by evidence |
+| Multiple procedures or shared routing | Routed folder | `routing.yaml`, selected workflows and routing sync. Admit execution and closure independently. |
+| Repeatable validation or upstream maintenance | `broad` / routed | Selected checks and maintenance tools, plus the owners each requires |
 
 The names above describe the generated result for diagnostics; they are not
 installation tiers the user manages. A project may later grow a new owner or
@@ -36,7 +37,7 @@ pressure-test; it does not prescribe a universal output tree.
 
 After the evidence scan, product projects may present **business-global-model candidates**: modules whose stable types, macro flow, states, boundaries, or invariants are repeatedly needed and not obvious from code. Explain why each candidate matters and ask `model now / later / not needed`. Only `now` adopts `workflows/profile-business-model.md.example` and creates a routed model after evidence search + user calibration. `later` and `not needed` create no file, directory, index, route, or persistent queue.
 
-**Step 2 — Preview and apply the materializer.** The upstream command is the only Quick Start write path. It defaults to a read-only evidence inventory and preview, reports every create/preserve/conflict decision, rejects reruns over an existing skill, stages before apply, and never overwrites existing project entry files.
+**Step 2 — Preview and apply the materializer.** Use Bash and Python 3 (standard library). The upstream command is the only Quick Start write path. It defaults to a read-only evidence inventory and preview, reports every create/preserve/conflict decision, rejects reruns over an existing skill, stages before apply, and never overwrites existing project entry files.
 
 ```bash
 # Assumes skill-based-architecture is cloned as a sibling, or $UPSTREAM points at it.
@@ -53,10 +54,20 @@ bash "$UPSTREAM/scripts/scaffold-downstream.sh" \
   --target "$PWD" --name "$NAME" --summary "$SUMMARY" --apply
 ```
 
+If automatic detection misses a procedure, use the same `--evidence <temporary-json>`
+for preview and apply. It supplies the reviewed task list, harnesses and maintenance
+needs for this run. Include the entire selection. See the [working example](tests/context/measure.py)
+and [generation tests](tests/generation/check.py). Each invocation checks its own
+file map in a temporary directory. Recheck the preview if inputs change.
+Use the [upgrade procedure](#upgrading-an-existing-downstream-project) for an existing Skill.
+
 The inventory is evidence, not a completed migration. For every `PRESERVE` row,
 the Agent owns the semantic merge: extract durable project rules into the
 selected owners, keep only entry-specific instructions in the thin shell, and
-integrate the generated routing bootstrap without dropping old meaning. Do not
+integrate the generated routing bootstrap without dropping old meaning.
+For direct routing keep the sole procedure in `SKILL.md`. Before skipping a legacy
+entry reread, connect every applicable instruction to the manifest's Always Read
+list or its consuming procedure. Check both inspection and a changing task. Do not
 ask the user to compare files or decide technical destinations that project
 evidence can establish. Before declaring migration complete, trace each
 decision-changing source clause to exactly one migrated/merged destination or
@@ -95,7 +106,9 @@ a non-empty manifest in the same change. Run the same command after either
 manifest changes:
 
 ```bash
-bash "skills/$NAME/scripts/sync-routing.sh" "$NAME"
+if [[ -f "skills/$NAME/routing.yaml" ]]; then
+  bash "skills/$NAME/scripts/sync-routing.sh" "$NAME"
+fi
 ```
 
 Do not hand-edit generated Always Read / Common Tasks action-hook content in `SKILL.md` or generated blocks in thin shells. Domain entries remain out of those startup summaries and are validated only for delayed workflow use.
@@ -103,14 +116,19 @@ Do not hand-edit generated Always Read / Common Tasks action-hook content in `SK
 **Step 4 — Verify structure and migration evidence.** After all FILLs and preserved-entry merges are resolved, run the automated smoke test:
 
 ```bash
-# Checks SKILL.md plus every routing/shell/workflow owner actually materialized.
-bash "skills/$NAME/scripts/smoke-test.sh" "$NAME"
-
-# Routing manifest drift check (also run by smoke-test when routing.yaml exists)
-bash "skills/$NAME/scripts/sync-routing.sh" "$NAME" --check
-
-# (Optional) Surface rules/ or references/ files with zero inbound links
-(cd "skills/$NAME" && bash scripts/audit-orphans.sh)
+# Use the upstream checker when the project needs no local copy.
+checks="skills/$NAME/scripts"
+smoke="$checks/smoke-test.sh"
+[[ -f "$smoke" ]] || smoke="$UPSTREAM/templates/skill/scripts/smoke-test.sh"
+bash "$smoke" "$NAME" --phase 8 --workspace-root "$PWD"
+if [[ -f "skills/$NAME/routing.yaml" ]]; then
+  bash "$checks/sync-routing.sh" "$NAME" --check
+fi
+for check in audit-orphans route-reachability; do
+  if [[ -f "$checks/$check.sh" ]]; then
+    (cd "skills/$NAME" && bash "scripts/$check.sh")
+  fi
+done
 
 # Agent-owned, session-scoped evidence; write the inventory to a temporary JSON
 # file and do not commit it. The path is not a persistent downstream ledger.
@@ -139,7 +157,7 @@ process. The procedure still derives its physical result from evidence.
 
 The scaffold command rolls back paths it created when apply itself fails. If interruption happens later during Agent-led content migration, do not rerun the scaffold over the existing skill: inspect `git status --short`, compare the current source-instruction inventory with migrated destinations, and resume from the first unverified item. Existing entry files preserved by the scaffold remain the recovery source until their semantic merge is verified.
 
-Use `bash skills/$NAME/scripts/smoke-test.sh $NAME --phase N` to verify a materialized phase before moving on. A Single-file result may pass without Full-only phases or files; a complete scaffold remains strict for every owner it materializes. If Closure pressure is admitted, Phase 9 is a manual attestation: at least one row in `workflows/task-closure.md` § Rationalizations to Reject came from a real pressure test. Otherwise run the fitted natural-language journey and do not create Closure machinery merely to satisfy the phase.
+Use `bash "$smoke" "$NAME" --phase N --workspace-root "$PWD"` to verify a materialized phase before moving on. A Single-file result may pass without Full-only phases or files; a complete scaffold remains strict for every owner it materializes. If Closure pressure is admitted, Phase 9 is a manual attestation: at least one row in `workflows/task-closure.md` § Rationalizations to Reject came from a real pressure test. Otherwise run the fitted natural-language journey and do not create Closure machinery merely to satisfy the phase.
 
 ## Upgrading an Existing Downstream Project
 
@@ -148,4 +166,7 @@ do **not** re-migrate. Use the agent-led upstream refresh path documented at
 [`templates/skill/workflows/update-upstream.md`](templates/skill/workflows/update-upstream.md).
 The user just says "上游项目更新了,帮我更新一下" or "update from upstream",
 and the agent follows the downstream `skills/<name>/workflows/update-upstream.md`
-owner only when that maintenance route was actually materialized.
+owner only when that maintenance route was actually materialized. For a
+partial migration or a project without that route, use the
+[downstream ownership and incremental migration guide](workflows/upgrade-downstream.md)
+to identify the local selection before applying any upstream changes.

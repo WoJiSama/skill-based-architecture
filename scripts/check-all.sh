@@ -15,6 +15,7 @@ Runs the self-hosting upstream maintenance checks used before commit/push:
   - upstream change-note guard
   - upstream supersedes refs check
   - template routing manifest check
+  - generation plan and static context scenarios
   - template SessionStart hook runtime contract
   - responsibility-aware downstream validation contracts
   - empty-target Single-file materializer journey
@@ -329,7 +330,7 @@ check_downstream_scaffold() (
   # regression without teaching Quick Start to copy it unconditionally.
   mkdir -p "$tmp/.cursor" "$tmp/.claude" "$tmp/.codex" "$tmp/.gemini" \
     "$tmp/.github/workflows" "$tmp/scripts"
-  printf '# Sample project instructions\n\n## Fix bug\nReproduce the bug and run the check.\n\n## Add feature\nPreserve the public contract.\n\n## Refactor\nUpdate all callers and review the result.\n' > "$tmp/AGENTS.md"
+  printf '# Sample project instructions\nTask Anchor continuity across workflows and shared Task Closure.\n\n## Fix bug\nReproduce the bug and run the check.\n\n## Add feature\nPreserve the public contract.\n\n## Refactor\nUpdate all callers and review the result.\n' > "$tmp/AGENTS.md"
   printf '# Upstream tracking evidence\nRefresh upstream vendor files only with the repository check.\n' > "$tmp/UPSTREAM-CHANGES.md"
 
   bash "$ROOT/scripts/scaffold-downstream.sh" \
@@ -366,6 +367,7 @@ check_existing_project_scaffold_journey() (
   printf '# Existing Agent Rules\n\nKeep the release approval rule.\n' > "$tmp/AGENTS.md"
   printf '# Existing Claude Rules\n\n## Fix bug\nReproduce the failing case.\n\n## Change feature\nPreserve the public behavior.\n' > "$tmp/CLAUDE.md"
   printf '# Existing Cursor Rule\n\nRun the repository formatter before review.\n' > "$tmp/.cursor/rules/workflow.mdc"
+  printf 'Task Anchor continuity across workflows and shared Task Closure.\n' > "$tmp/README.md"
   cp -R "$tmp/." "$before/"
 
   preview="$(bash "$ROOT/scripts/scaffold-downstream.sh" \
@@ -1283,7 +1285,24 @@ YAML
     return 1
   fi
 
-  printf '\nSee references/business/deep/orphan.md.\n' >> "$root/references/business/known.md"
+  # A relative Markdown link should activate a nested reference from its
+  # parent. Examples in comments or fenced blocks should not count.
+  cat >> "$root/references/business/known.md" <<'EXAMPLES'
+<!-- [Details](deep/orphan.md) -->
+```
+[Details](deep/orphan.md)
+```
+EXAMPLES
+  for audit in audit-orphans route-reachability; do
+    if (cd "$root" && bash "$ROOT/templates/skill/scripts/$audit.sh") >/dev/null 2>&1; then
+      echo "$audit treated a commented example as an active reference" >&2
+      return 1
+    fi
+  done
+  printf '\n[Details](deep/orphan.md#nested-orphan)\n' >> "$root/references/business/known.md"
+  (cd "$root" && bash "$ROOT/templates/skill/scripts/audit-orphans.sh") >/dev/null
+  (cd "$root" && bash "$ROOT/templates/skill/scripts/route-reachability.sh") >/dev/null
+  printf '# Known\n\nSee references/business/deep/orphan.md.\n' > "$root/references/business/known.md"
   (cd "$root" && bash "$ROOT/templates/skill/scripts/audit-orphans.sh") >/dev/null
   (cd "$root" && bash "$ROOT/templates/skill/scripts/route-reachability.sh") >/dev/null
 )
@@ -1299,6 +1318,8 @@ fi
 run "upstream supersedes refs check" bash scripts/check-upstream-supersedes.sh
 
 run "template routing manifest check" bash templates/skill/scripts/sync-routing.sh templates/skill --check
+run "generation selection, rendering and rollback" python3 tests/generation/check.py
+run "static instruction paths and recovery hints" python3 tests/context/measure.py --check
 run "template SessionStart hook runtime contract" bash scripts/check-template-hooks.sh
 run "responsibility-aware downstream validation contracts" bash scripts/check-validation-contract.sh
 run "empty-target Single-file materializer journey" check_single_file_materializer_journey
@@ -1322,6 +1343,8 @@ run "self-hosting manifest route proofs" bash scripts/check-self-scenarios.sh
 # Single-file and declared Full fixtures above own downstream Skill structure.
 run "self-hosting shell/bootstrap/link smoke subset" bash templates/skill/scripts/smoke-test.sh skill-based-architecture --phase 7
 run "self-hosting orphan audit" bash templates/skill/scripts/audit-orphans.sh
+run "self-hosting route reachability" bash templates/skill/scripts/route-reachability.sh --routing references/self-hosting-routing.yaml
+run "template route reachability" bash -c 'cd templates/skill && bash scripts/route-reachability.sh'
 run "Full template content conformance" bash templates/skill/scripts/check-version-conformance.sh templates/skill
 run "self-hosting content conformance" bash templates/skill/scripts/check-version-conformance.sh . --conformance references/self-hosting-conformance.yaml
 

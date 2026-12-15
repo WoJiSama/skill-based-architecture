@@ -427,19 +427,14 @@ if sub_runs "1c"; then
     pass "no Cursor rule shell materialized"
   fi
 
-  # 1d. SessionStart re-injection hook (WARN-only — harness-dependent).
-  # Pitfall #7: on /clear or /compact the harness summarizes context and the
-  # The SKILL.md action hook and routing bootstrap can drop out. A SessionStart hook re-injects them. Never
-  # fails — not every harness supports hooks. Only checked when .claude/ exists.
-  # Skill-aware: in a multi-skill repo, having *a* hook is not enough — it must
-  # re-inject THIS skill's router (skills/$NAME/), else $NAME stays unprotected.
+  # 1d. Optional recovery hints. This only checks configuration presence.
   if [[ -d ".claude" ]]; then
     if grep -qs 'SessionStart' .claude/settings.json .claude/settings.local.json 2>/dev/null; then
       SKILL_COUNT=$(find skills -maxdepth 2 -name SKILL.md 2>/dev/null | wc -l | tr -d ' ' || true)
       if [[ "$SKILL_COUNT" -le 1 ]] || grep -qs "skills/$NAME/" .claude/settings.json .claude/settings.local.json 2>/dev/null; then
-        pass "SessionStart re-injection hook wired for this skill (.claude/settings*.json)"
+        pass "SessionStart hook configuration detected (.claude/settings*.json)"
       else
-        warn "a SessionStart hook exists but does not reference skills/$NAME/ — in this multi-skill repo this skill's router may not be re-injected after /clear or /compact (Pitfall #7)"
+        warn "a SessionStart hook exists but does not reference skills/$NAME/ — in this multi-skill repo this skill's router may lack a recovery pointer after /clear or /compact (Pitfall #7)"
       fi
     else
       warn "no SessionStart hook in .claude/settings*.json — the routing bootstrap can silently drop after /clear or /compact (Pitfall #7); see templates/hooks/session-start"

@@ -21,11 +21,11 @@ always_read: []
 # Two-root skills may prefix workflow with `skill:`/`code:` and add path_resolution.
 tasks:
   - id: fix-bug
-    labels: { en: Fix bug, zh: 修复 bug / 排查异常 }
+    labels: { en: Fix bug, zh: 修复 bug / 修复异常 }
     workflow: workflows/fix-bug.md
     trigger_examples:
-      - 这个接口报错了
-      - 测试挂了
+      - 修一下这个报错的接口
+      - 修复失败的测试
       - fix this failing test
   - id: change-managed
     labels: { en: Add / refactor / optimize non-bug behavior, zh: 新增 / 重构 / 优化非 bug 行为 }
@@ -87,7 +87,10 @@ tasks:
       - address this PR review feedback
       - 改一下 code review 提的点
   - id: other
-    labels: { en: Other / unlisted task, zh: 其他 / 未列出的任务 }
-    workflow: workflows/task-execution.md
+    labels: { en: Inspect / other, zh: 只读排查 / 其他 }
+    workflow: workflows/inspect.md
     trigger_examples:
+      - 解释这段代码
+      - 查一下为什么报错，先别改
+      - explain this behavior without edits
       - 其他没有明确路由的任务

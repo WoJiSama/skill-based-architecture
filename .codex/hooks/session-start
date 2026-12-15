@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Share recovery behavior with the project hook.
+set -euo pipefail
+exec bash "$(dirname "${BASH_SOURCE[0]}")/../../.claude/hooks/session-start"

@@ -85,6 +85,14 @@ assert_empty() {
   pass "$label"
 }
 
+# Both published configurations rely on the project entry at startup.
+python3 - "$ROOT/templates/hooks" <<'PYTHON'
+import json, pathlib, sys
+for config in ("hooks.json", "hooks-cursor.json"):
+    hooks = json.loads((pathlib.Path(sys.argv[1]) / config).read_text())["hooks"]
+    assert hooks["SessionStart"][0]["matcher"] == "clear|compact", config
+PYTHON
+
 echo "Template Hook Checks"
 echo "===================="
 [[ -f "$HOOK" ]] || fail "missing session-start template: $HOOK"
@@ -101,21 +109,23 @@ CUSTOM_MARKER="SBA_SESSION_START_CUSTOM_ROUTER_MARKER"
 single="$TMP/single"
 mkdir -p "$single"
 make_skill "$single" sample "$SINGLE_MARKER"
-assert_payload "claude shape uses hookSpecificOutput.additionalContext" "$(run_hook "$single" claude)" claude "$SINGLE_MARKER"
-assert_payload "cursor shape uses additional_context" "$(run_hook "$single" cursor)" cursor "$SINGLE_MARKER"
-assert_payload "generic shape uses top-level additionalContext" "$(run_hook "$single" opencode)" generic "$SINGLE_MARKER"
+assert_empty "legacy startup matcher stays quiet" "$(printf '%s\n' '{"source":"startup"}' | run_hook "$single" claude)"
+assert_payload "clear provides a recovery path" "$(printf '%s\n' '{"source":"clear"}' | run_hook "$single" claude)" claude "skills/sample/SKILL.md" "$SINGLE_MARKER"
+assert_payload "claude shape uses hookSpecificOutput.additionalContext" "$(run_hook "$single" claude)" claude "skills/sample/SKILL.md" "$SINGLE_MARKER"
+assert_payload "cursor shape uses additional_context" "$(run_hook "$single" cursor)" cursor "skills/sample/SKILL.md" "$SINGLE_MARKER"
+assert_payload "generic shape uses top-level additionalContext" "$(run_hook "$single" opencode)" generic "skills/sample/SKILL.md" "$SINGLE_MARKER"
 
 with_router="$TMP/with-router"
 mkdir -p "$with_router"
 make_skill "$with_router" router "$ROUTER_MARKER"
 make_skill "$with_router" sample "$OTHER_MARKER"
-assert_payload "conventional router wins over sibling skills" "$(run_hook "$with_router" claude)" claude "$ROUTER_MARKER" "$OTHER_MARKER"
+assert_payload "conventional router wins over sibling skills" "$(run_hook "$with_router" claude)" claude "skills/router/SKILL.md" "$ROUTER_MARKER"
 
 custom_router="$TMP/custom-router"
 mkdir -p "$custom_router"
 make_skill "$custom_router" sample "$OTHER_MARKER"
 printf '# Custom router\n\n%s\n' "$CUSTOM_MARKER" > "$custom_router/custom-router.md"
-assert_payload "SKILL_ROUTER_PATH wins over fallback" "$(run_hook "$custom_router" claude SKILL_ROUTER_PATH=custom-router.md)" claude "$CUSTOM_MARKER" "$OTHER_MARKER"
+assert_payload "SKILL_ROUTER_PATH wins over fallback" "$(run_hook "$custom_router" claude SKILL_ROUTER_PATH=custom-router.md)" claude "custom-router.md" "$CUSTOM_MARKER"
 
 ambiguous="$TMP/ambiguous"
 mkdir -p "$ambiguous"
@@ -129,4 +139,7 @@ make_skill "$missing_explicit" sample "$SINGLE_MARKER"
 assert_empty "missing explicit router does not fall back implicitly" "$(run_hook "$missing_explicit" claude SKILL_ROUTER_PATH=missing.md)"
 
 echo
+assert_payload "legacy path resolves without injecting its contents" \
+  "$(run_hook "$single" claude SKILL_PATH=skills/sample/SKILL.md)" claude "skills/sample/SKILL.md" "$SINGLE_MARKER"
+
 echo "All template hook checks passed."

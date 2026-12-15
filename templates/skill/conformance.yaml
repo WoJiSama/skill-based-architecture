@@ -9,9 +9,16 @@
 required_sections:
   - file: routing.yaml
     must_contain:
+      - "workflow: workflows/inspect.md"
       - "id: receiving-review"
       - "workflow: workflows/receiving-review.md"
       - "reviewer 提了几个问题,处理一下"
+
+  - file: workflows/inspect.md
+    must_contain:
+      - "Stop after answering."
+      - "Do not edit"
+      - "A missing route never grants write authority."
 
   - file: protocol-blocks/ambiguous-request-gate.md
     must_contain:

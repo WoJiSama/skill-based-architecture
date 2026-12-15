@@ -48,6 +48,13 @@ Downstream refresh agents almost always only read the most recent 3–5 entries.
 
 The archive file has the same format and is read on demand if a downstream agent is investigating a specific historical change. `scripts/check-upstream-changes.sh` enforces a same-diff entry in `UPSTREAM-CHANGES.md` plus the archive policy limits; archived entries are out of the same-diff check's scope.
 
+## 2026-12-15 - Select one generation plan and shorten task entry
+
+- Changed areas: `scripts/scaffold-downstream.sh` now uses Python 3 to plan, preview, render and check the same selected paths. The reusable inspection, repair and change workflows provide the compact steps. Routed shells start at the manifest and the optional SessionStart hooks send a recovery path on clear or compact.
+- Why it matters: generated routes could lose examples or changing-task constraints, point to absent procedures, or repeat the whole entry before the first useful read.
+- Downstream refresh guidance: keep each project Skill in its repository. Compare the selected routes and local rules before porting steps. Only remove a forced entry reread once every necessary project instruction has an activation path. Regenerate marked blocks from local manifests. Merge hook settings per harness and retain local registrations. Never rerun first materialization over an existing Skill.
+- Validation: the reachability and orphan audits now follow local Markdown links relative to each reader. Check the selected paths, preview parity, rollback, read-only stop, repair replay and change order. Use `tests/context/measure.py` upstream to compare static reading paths. Live behavior requires a separate run.
+
 ## 2026-11-13 - Verify moved entry points and replay the reported defect
 
 - Changed: Quick Start and full migration verify previously active discovery surfaces when the entry moves between roots. The fix-bug workflow replays the original scenario when lower-level checks cannot observe the reported effect.

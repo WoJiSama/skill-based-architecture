@@ -100,6 +100,25 @@ echo "Self-hosting Scenario Checks"
 echo "============================"
 
 check_scenario \
+  "explicit read-only investigation" \
+  "references/self-hosting-routing.yaml" \
+  "先查原因，不要改文件" \
+  "inspect" \
+  "templates/skill/workflows/inspect.md"
+
+check_scenario \
+  "unmatched intent has a safe first workflow" \
+  "references/self-hosting-routing.yaml" \
+  "其他没有明确路由的任务" \
+  "other" \
+  "templates/skill/workflows/inspect.md"
+
+inspection="$(<templates/skill/workflows/inspect.md)"
+assert_contains "$inspection" "Do not edit" "inspection stops before mutation"
+assert_contains "$inspection" "task-execution.md#task-classifier" "fallback classifies a change before work"
+assert_not_contains "$(task_block references/self-hosting-routing.yaml other)" "WORKFLOW.md" "fallback never starts migration"
+
+check_scenario \
   "ordinary downstream migration" \
   "references/self-hosting-routing.yaml" \
   "用 SBA 整理这个项目的规则" \

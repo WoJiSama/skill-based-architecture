@@ -13,6 +13,7 @@ primary: true
 
 {{SUMMARY}}
 
+<!-- FITTED_START -->
 <always-applicable>
 
 ## Always Read
@@ -23,19 +24,12 @@ None by default; workflows load knowledge at evidence and phase boundaries.
 
 ## Session Discipline
 
-Every new task reads `routing.yaml`, matches exactly one route by labels,
-trigger examples, and intent, then follows only that route's workflow. Do not
-preload unrelated rules. After interruption or compaction, recover the current
-workflow and decision-relevant evidence before acting.
-
-Only one clear read-only or fixed-contract maintenance action/check with no new
-desired behavior executes directly. A request that adds or changes user-visible
-behavior, a business flow/state, or an external contract first reaches
-`requirement-ready`, projects Goal/Done When/Boundaries into a Task Anchor,
-proves the implementation owner and Current -> Target until
-`implementation-ready`, and only then uses a concise Native Plan before
-mutation. An incomplete Requirement returns understanding, real risk/conflict,
-and one minimum normative question rather than an implementation Plan.
+After interruption recover the current request, selected workflow and
+decision-relevant evidence. Follow the selected workflow's changing-task
+checks before edits. For behavior, business flow or contract changes keep
+`requirement-ready -> Task Anchor -> implementation-ready -> Native Plan -> mutation`.
+If intent remains unclear, give current understanding, risk and the minimum
+open question before planning.
 
 </always-applicable>
 
@@ -49,6 +43,7 @@ and one minimum normative question rather than an implementation Plan.
 <!-- ROUTING_SUMMARY_END -->
 
 </task-routing>
+<!-- FITTED_END -->
 
 ## Known Gotchas
 

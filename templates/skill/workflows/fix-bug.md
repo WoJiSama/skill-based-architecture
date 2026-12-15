@@ -4,7 +4,7 @@ Use this route to determine whether observed behavior is an implementation defec
 
 ## Mandatory Pre-Step
 
-Re-match the task route. Do not preload domain knowledge and do not patch before expected behavior and the actual root cause are established. An explicit business-rule request or a governing Requirement/Plan that already declares the applicable business-domain owner may activate `domain-routing.yaml` immediately after workflow selection; otherwise inspect the smallest reproduction/source slice first. Read the governing Requirement and any consuming Plan directly; their existence alone does not activate a domain. Keywords alone identify candidates. Activate one domain only when expected behavior remains unresolved because of a business type, flow, state, boundary, or invariant.
+Confirm the selected route. Do not preload domain knowledge and do not patch before expected behavior and the actual root cause are established. An explicit business-rule request or a governing Requirement/Plan that already declares the applicable business-domain owner may activate `domain-routing.yaml` immediately after workflow selection; otherwise inspect the smallest reproduction/source slice first. Read the governing Requirement and any consuming Plan directly; their existence alone does not activate a domain. Keywords alone identify candidates. Activate one domain only when expected behavior remains unresolved because of a business type, flow, state, boundary, or invariant.
 
 Reuse a clear observed/expected contract as the fast path. When expected behavior, authority, preserved behavior, scope, or acceptance is still material, use [`change-contract.md`](../protocol-blocks/change-contract.md); when only the technical entry/owner/change point is unresolved, consume [`source-localization.md`](../protocol-blocks/source-localization.md). The resulting bound contract must identify the repair target and root-cause path before mutation.
 
@@ -20,16 +20,35 @@ Replay the relevant user-confirmed Requirement Decision Context before defining 
 
 During Fix Bug, the only source eligible for a `references/business/<module>.md` record is the user's explicit business statement: a correction, answer, expected rule, rationale, boundary, or rejected direction that carries business meaning. The Agent may decide whether that user content is clear, cross-implementation stable, and load-bearing enough to persist, then invoke [`workflows/rule-update/business-truth.md` § Active Bug-Fix Input](rule-update/business-truth.md#active-bug-fix-input) immediately instead of waiting for Task Closure. Preserve the user's meaning faithfully. Do not derive a business rule from the Bug: Bug symptoms, root cause, repaired behavior, code, tests, runtime evidence, and Agent summaries are not `desired business truth`. After Step 8 proves an engineering failure and repair, invoke [`workflows/rule-update/verified-failure.md` § Verified Failure Input](rule-update/verified-failure.md#verified-failure-input) immediately; its technical prevention never enters business as user intent. Fix Bug owns these triggers and current-task acceptance; the typed Rule Update owners own admission, fidelity, reconciliation, provenance, activation, and lifecycle outcome.
 
+Before the first mutation, read [change discipline](../rules/change-discipline.md).
+Use [auxiliary investigation](subagent-auxiliary.md) only for independent hypotheses with positive net benefit. Keep synthesis with the main agent.
+
+<!-- FITTED_START -->
 ## Steps
 
-1. Restate the observed behavior, affected scope, and expected result. Before the first mutation, read [`change-discipline.md`](../rules/change-discipline.md).
-2. Classify with the Design-or-defect gate.
-3. Reproduce the defect with a failing automated check for the reported reason; if automation is impossible, give repeatable manual steps and why. If the current artifact may already contain a fix, run the original acceptance scenario before deciding whether any edit is needed.
-4. Trace the real root cause. Identify the violated invariant, state ownership/provenance, producer-to-consumer call chain, and every affected full/incremental/read/write path. If several independent hypotheses survive and delegation has positive Net Benefit, use `subagent-auxiliary.md`; synthesis stays with the main agent.
-5. Apply the **Repair-depth gate** — default to Product Development and repair the invariant-owning boundary, including coordinated multi-layer changes when required. Use Operational Stabilization only for an explicit production/availability/frozen-scope constraint; containment must be reversible and leave the structural repair visibly unresolved.
-6. Implement the smallest semantically complete repair; dependency count increases validation duty but cannot veto the correct boundary. Avoid unrelated cleanup.
-7. Inspect direct and indirect consumers plus changed contracts, data compatibility, shared state/config, events, and async ordering. Resolve any unknown that could invalidate the fix.
-8. Run the same acceptance check to green and the smallest relevant regression across every affected path. If the reported defect depends on a user interaction, entry-point wiring, or a later effect that the lower-level check cannot observe, replay the original scenario through that entry and verify its reported effect on the current artifact. If the required runtime, identity, or data is unavailable, report that scenario as unverified. Escalate to broader runtime or release evidence only when the changed behavior requires it.
+1. Compare observed behavior and scope with the confirmed expected result.
+2. Distinguish a defect from a design change. Resolve intent from evidence,
+   then ask only about a remaining business choice. Route a new requirement
+   through change planning before editing.
+3. Reproduce the reported failure for the reported reason before repair.
+   Run a failing automated check or explain why only repeatable manual steps
+   are possible. If a fix may already exist, verify the original scenario first.
+4. Trace the root cause and violated invariant from producer to consumer across each affected
+   full/incremental/read/write path.
+5. **Repair-depth gate** — fix the invariant-owning boundary. Use reversible
+   containment only for an explicit incident or frozen scope and report the
+   remaining repair.
+6. Make the smallest semantically complete repair. Preserve unrelated edits.
+7. Check direct and indirect callers, compatibility, shared state, config
+   and asynchronous ordering. Resolve unknowns that could invalidate the fix.
+8. Rerun the same check and affected regressions. If a component test cannot
+   observe the reported effect, replay the original scenario through its
+   actual entry and verify the reported effect. If the required runtime,
+   identity or data is unavailable, report that scenario as unverified.
+<!-- FITTED_END -->
+
+Escalate evidence only for concrete runtime or release risk.
+
 9. For each verified engineering failure, run Verified Failure Input now and re-verify any deliverable changed by its canonical write or activation path.
 10. Run the [Task Closure Protocol](task-closure.md). Its final AAR handles only additional lessons; it does not defer the verified-failure write.
 

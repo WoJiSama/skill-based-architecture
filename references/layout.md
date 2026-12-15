@@ -196,7 +196,7 @@ Agent reliability lives on three layers. This skill is **not** a silver bullet �
 |---|---|---|
 | **Prompt Engineering** | How do I phrase the task so the model understands? | Indirect — via the `description` frontmatter as a trigger condition, and via the writing style guidance for rules / workflows |
 | **Context Engineering** | How do I deliver the right information to the model? | **Primary focus** — empty-by-default Always Read + canonical manifest routing, thin-shell bootstraps, registration entry, progressive disclosure |
-| **Harness Engineering** | How does the surrounding system keep execution stable when the model alone is not enough? | **Partial** — Session Discipline + Rationalizations Table + SessionStart hook = a minimal harness for *context re-injection across long sessions* |
+| **Harness Engineering** | How does the surrounding system keep execution stable when the model alone is not enough? | **Partial** — Session discipline and an optional SessionStart hint help recover routing after context loss. The hook supplies only a path. |
 
 ### The Four-Primitive Audit
 

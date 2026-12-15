@@ -147,7 +147,7 @@ intent judgment.
 - `templates/skill/workflows/*.md` (excluding `*.example`)
 - `references/*.md` linked from `SKILL.md` body (`progressive-rigor.md`,
   `multi-skill-routing.md`, `skill-composition.md`, `layout.md`,
-  `protocols.md`)
+  `protocols.md`, `skill-design.md`)
 - `workflows/full-migration.md`
 
 **Bucket C — skip closure entirely:**

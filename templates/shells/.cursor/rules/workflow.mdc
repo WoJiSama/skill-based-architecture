@@ -4,43 +4,35 @@ globs: ["**/*"]
 alwaysApply: true
 ---
 
-Formal rules live in `skills/`. Read `skills/*/SKILL.md` — default to `primary: true` skill.
+Use `skills/{{NAME}}/`. In multi-skill projects default to `primary: true` unless another description matches better.
 
-## Always Read (every task, in addition to route-specific reads)
+## Always Read
 
 <!-- ALWAYS_READ_START -->
-- None by default; workflows load knowledge at evidence and phase boundaries.
+- None by default.
 <!-- ALWAYS_READ_END -->
 
-**Request-clarity judgment**: vague wording is a signal, not an automatic blocker. Use bounded read-only project evidence to derive scope; ask only for an unresolved normative preference, authority boundary, or materially different outcome. Do not mutate before the outcome is verifiable.
+**Request-clarity judgment** — vague wording is a signal, not an automatic blocker. Inspect read-only evidence first. Ask only for unresolved choices or authority. Verify scope before editing.
 <!-- REQUEST_CLARITY_OWNER_START -->
 See `skills/{{NAME}}/protocol-blocks/ambiguous-request-gate.md`.
 <!-- REQUEST_CLARITY_OWNER_END -->
 
-Route metadata lives in `skills/{{NAME}}/routing.yaml`; the bootstrap below tells agents how to match it.
-
 <!-- ROUTING_BOOTSTRAP_START -->
-Task routes live in `skills/{{NAME}}/routing.yaml`.
-
-For every new task:
-1. Read `skills/{{NAME}}/routing.yaml`.
-2. Match exactly one task route by `labels`, `trigger_examples`, and task intent; if none matches, use `other`.
-3. Follow only that route's `workflow`; the task route does not preload knowledge.
-4. Let the workflow inspect the smallest evidence that can decide the next action.
-5. Only when an explicit business-rule request, a source Plan already declares the applicable business-domain owner, or evidence proves an unresolved decision is business-bearing, read optional `skills/{{NAME}}/domain-routing.yaml`. Read a governing source Plan directly through its workflow; its existence alone does not activate a domain. Keywords identify candidates only. Append one domain owner's reads by default; never replace the task workflow.
-6. Load mutation, testing, managed-execution, and closure contracts only when their phase begins.
+For each new task, read `skills/{{NAME}}/routing.yaml` and honor `always_read`.
+Match exactly one route by intent, `labels` and `trigger_examples` (fallback `other`).
+Follow only its `workflow`. The task route does not preload knowledge.
+Start with the smallest deciding evidence. Load rules and checks only when needed.
+For an explicit business-rule request, a Plan naming its domain owner or an unresolved
+business decision, consult optional `skills/{{NAME}}/domain-routing.yaml`.
+Keywords identify candidates only. A Plan alone does not activate a domain.
+Append one relevant owner by default and retain the task workflow.
 <!-- ROUTING_BOOTSTRAP_END -->
 
 <!-- BEHAVIOR_BLOCK_START -->
-## Auto-Triggers
-
-- **New task in same session** → always re-match the route from canonical `routing.yaml`. After a route change, read the new workflow; after compaction, recover only the current workflow and decision-relevant evidence. Only one clear read-only or fixed-contract maintenance action/check with no new desired behavior executes directly. A request that adds or changes user-visible behavior, a business flow/state, or an external contract follows `skills/{{NAME}}/workflows/task-execution.md`, first reaches requirement-ready; if desired meaning is incomplete, it returns current understanding, real risk/conflict, and the minimum normative question without an implementation Plan. It then establishes a Task Anchor, proves the current owner and Current -> Target until implementation-ready, and only afterward derives a concise harness-native Plan before mutation. Present only useful alignment, do not repeat visible steps in chat, and run the compact Anchor Checkpoint before each main step. This is Session recitation, not planning-file persistence. Can't tell if context compacted? Re-read the current workflow.
-- Before any requested commit/push/MR/deploy/publish delivery, or before declaring any non-trivial task complete → enter Task Closure Protocol (see `skills/{{NAME}}/workflows/task-closure.md`); `Ready for Delivery` is not completion
-- When user asks to "record/save/remember" something → project-level knowledge goes to `skills/{{NAME}}/` docs; personal preferences go to agent memory
-
-## Red Flags — STOP
-
-- "Just this once I'll skip the AAR" → stop. See `skills/{{NAME}}/workflows/task-closure.md` § Rationalizations to Reject.
+- After compaction recover the current workflow and relevant evidence. Questions and diagnosis stay read-only. Preserve local instructions and stay within scope.
+- Only one clear read-only or fixed-contract maintenance action runs directly. Changes to behavior, business flows/state or contracts require `requirement-ready -> Task Anchor -> implementation-ready -> Native Plan -> mutation`. If unclear, give the current understanding, risk and minimum open question before planning. Run the Anchor Checkpoint before each main step and do not repeat visible steps in chat. See `skills/{{NAME}}/workflows/task-execution.md` for managed work.
+- Before any requested commit/push/MR/deploy/publish delivery or completing a change, follow `skills/{{NAME}}/workflows/task-closure.md`. `Ready for Delivery` still requires verified delivery when requested.
+- When asked to record knowledge, keep project rules in `skills/{{NAME}}/` and personal preferences in agent memory.
 <!-- BEHAVIOR_BLOCK_END -->
 
 Conflicts between loaded project instructions → formal docs in `skills/{{NAME}}/` win. This does not override harness-native skill name precedence.

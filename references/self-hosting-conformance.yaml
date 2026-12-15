@@ -9,7 +9,7 @@
 # This file fills that gap: assert that the upstream still teaches the
 # protocols, gates, and principles its own templates promise. If a refactor
 # accidentally drops "Task Closure Protocol" from TEMPLATES-GUIDE.md or
-# "Progressive Rigor" from SKILL.md, the next `scripts/check-all.sh` run fails.
+# "Progressive Rigor" from the design guide, `scripts/check-all.sh` fails.
 #
 # Validate with:
 #   bash templates/skill/scripts/check-version-conformance.sh . \
@@ -67,10 +67,29 @@ required_sections:
       - "不是已经交付的能力"
       - "Task Anchor 或 governing Plan"
 
-  # SKILL.md teaches the activation contract — every principle below has a
-  # downstream counterpart that propagates via templates/skill/SKILL.md.template.
+  # The entry routes installed and self-hosted uses. Consult design details
+  # only when a design decision needs them.
   - file: SKILL.md
     must_contain:
+      - "WORKFLOW.md#quick-start"
+      - "WORKFLOW.md#upgrading-an-existing-downstream-project"
+      - "## Session Discipline"
+      - "references/self-hosting-routing.yaml"
+      - "exactly one route"
+      - "`inspect` for read-only investigation"
+      - "`other` when unmatched"
+      - "templates/skill/workflows/task-execution.md"
+      - "references/protocols.md#task-closure-protocol"
+      - "references/skill-design.md"
+    must_not_contain:
+      - "## Core Principles"
+      - "## Common Pitfalls"
+
+  - file: references/skill-design.md
+    must_contain:
+      - "## Core Principles"
+      - "## Common Pitfalls"
+      - "## Content Classification"
       - "## Progressive Rigor"
       - "Routing.yaml as source"
       - "Activation over storage"

@@ -181,6 +181,15 @@ def traverse(
         content = read(path)
         local = tokens(content, wanted, "local", base, relative)
         local.update(workflow_siblings(base, relative, content))
+        # A root entry may link a Markdown index. Each index can in turn
+        # address siblings relative to itself, including nested references.
+        for link in re.findall(r"\]\((?!/)([\w./-]+\.md)(?:#[^)\s]*)?\)", content):
+            try:
+                target = (path.parent / link).resolve().relative_to(base)
+            except ValueError:
+                continue  # Never traverse a local link into another owner.
+            if len(target.parts) == 1 or (target.parts and target.parts[0] in active_dirs):
+                local.add(target.as_posix())
         if wanted == "skill" and cross_code_base is not None:
             cross_code.update(tokens(content, "code", "cross", cross_code_base, relative))
         for item in sorted(local - reachable):

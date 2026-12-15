@@ -4,11 +4,11 @@ Use this when changing reusable templates, scaffolds, shell files, hooks, protoc
 
 ## Mandatory Pre-Step (cannot skip)
 
-**Re-run `SKILL.md` § Session Discipline before starting.** Re-match the request, then read the template boundary docs before touching any reusable artifact.
+Confirm this task was routed to template editing. Reuse the current selection. Recover a lost route from the project entry, then read the template boundary docs before editing.
 
 ## Read First
 
-1. Re-open `SKILL.md`, then match this change to exactly one canonical `routing.yaml` route
+1. Identify which template and generated consumers the change affects
 2. Read `rules/change-discipline.md`; read project/coding rules only when the planned template change reaches their scope
 3. Read the project template guide if present (for this meta-skill: `templates/README.md`)
 4. Read the anti-template/admission rules if present (for this meta-skill: `templates/ANTI-TEMPLATES.md`)

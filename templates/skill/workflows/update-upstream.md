@@ -26,7 +26,7 @@ A forked downstream should still scan upstream's `UPSTREAM-CHANGES.md` on a cade
 ## Procedure
 
 0. **Verify you are in the skill-maintenance checkout** — run `git worktree list`. With multiple checkouts of this repo, the live skill line is the one holding `skills/<name>/.upstream-sync` (step 3's `upstream-status.sh` also warns on a missing or diverging pointer). A checkout without the pointer — or with an older `synced_sha` than a sibling — is a stale copy: STOP and switch to the live checkout instead of porting into it.
-1. **Preflight** — run `git status --short`; note existing local changes and do not revert them. Identify `NAME` and `skills/<name>/`.
+1. **Preflight** — run `git status --short`; note existing local changes and do not revert them. Identify `NAME` and `skills/<name>/`. Read [Change Discipline](../rules/change-discipline.md) before editing.
 2. **Fetch upstream** — clone the latest upstream to a temp directory:
    ```bash
    tmp="$(mktemp -d)"

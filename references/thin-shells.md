@@ -16,9 +16,6 @@ description: >
 
 # <Project Name> (Cursor Entry)
 
-Formal skill content lives at `skills/<name>/SKILL.md`.
-**Read that file immediately, then follow its Always Read list and Common Tasks action hook; select the exact route from `routing.yaml` when the routed carrier is present, otherwise follow the sole direct procedure.**
-
 ## Quick Routing (survives context truncation for routed carriers)
 
 Task routes live in `skills/<name>/routing.yaml` for routed carriers. A direct
@@ -33,7 +30,7 @@ For every new task:
 6. Load mutation, testing, managed-execution, and closure contracts only when their phase begins and their owner was admitted.
 ```
 
-The generated bootstrap always explains the optional delayed domain stage, but it never copies domain candidates into the shell. Domain-free projects omit `domain-routing.yaml`; the first admitted business owner materializes it atomically. See [`business-global-model.md`](business-global-model.md#orthogonal-task-and-domain-routing).
+Only the full catalog and projects with a domain manifest include domain lookup guidance. Domain candidates stay out of the shell. Domain-free projects omit `domain-routing.yaml`; the first admitted business owner materializes it atomically. See [`business-global-model.md`](business-global-model.md#orthogonal-task-and-domain-routing).
 
 **Why a bootstrap?** In long conversations, Cursor summarizes earlier context.
 For routed carriers, instructions like "go read `skills/<name>/SKILL.md`" get
@@ -43,64 +40,27 @@ manifest and uses its sole-procedure pointer.
 
 ## Common Thin Shell Body (routed carriers)
 
-Routed thin shells share the same core content, and two parts of it are
-**generated**, not hand-edited per shell: route data lives in
-`skills/<name>/routing.yaml`, and the shared **behavior block** (Auto-Triggers +
-Red Flags) lives once in `scripts/sync-routing.sh`. Direct shells use the
-single-procedure carrier and do not require this manifest or generated block.
-Edit the admitted routed sources and run `scripts/sync-routing.sh` to
-regenerate every emitted routed shell. The behavior block sits between
-`<!-- BEHAVIOR_BLOCK_START -->` / `<!-- BEHAVIOR_BLOCK_END -->` markers; a shell
-opts into generation by having those markers (older shells without them are
-left untouched). Changing a behavioral rule is then one edit + re-sync, not N
-hand-edits across routed shells — and there is no cross-harness drift.
+The entry in [AGENTS.md](../templates/shells/AGENTS.md) shows the shared
+structure. For a new task, a routed shell goes directly to the project
+manifest. Honor `always_read`, match one route and start with that workflow.
+In a multi-skill project, use the primary skill unless another description
+matches better. Respect the harness's native precedence.
 
-```md
-Formal docs live under `skills/`. Read `skills/*/SKILL.md` — default to `primary: true` skill; only switch when task clearly matches another skill's description.
+Edit `routing.yaml` for data and `scripts/sync-routing.sh` for shared behavior.
+The script updates only managed blocks. Existing shells opt into behavior
+sync with `<!-- BEHAVIOR_BLOCK_START -->` and `<!-- BEHAVIOR_BLOCK_END -->`.
+Preserve local text, including project-specific authority boundaries.
 
-Conflicts between loaded project instructions → formal docs in `skills/<name>/` win. This does not override harness-native skill name precedence.
+**Request-clarity judgment** — vague wording is a signal, not an automatic blocker.
+Use bounded read-only project evidence to narrow the scope. Ask only for a
+remaining choice about intent or authority. Do not mutate before the outcome is verifiable.
 
-<always-applicable>
-
-**Always Read (every task, before workflow selection)**
-
-- Empty by default. Add a file only when every real task needs it before the first workflow is selected.
-
-**Request-clarity judgment**: vague wording is a signal, not an automatic blocker. Use bounded read-only project evidence to derive scope and ask only when a normative preference, authority boundary, or materially different outcome remains unresolved. Do not mutate before the outcome is verifiable. See `skills/<name>/protocol-blocks/ambiguous-request-gate.md` if present.
-
-</always-applicable>
-
-<task-routing>
-
-**Quick Routing (survives context truncation for routed carriers)**
-
-Task routes live in `skills/<name>/routing.yaml`.
-
-For every new task:
-1. Read `skills/<name>/routing.yaml`.
-2. Match exactly one task route; if none matches, use `other`.
-3. Follow only that route's `workflow`; the task route does not preload knowledge.
-4. Let the workflow inspect the smallest evidence that can decide the next action.
-5. Evaluate optional `domain-routing.yaml` only after an explicit or evidence-backed business-semantic need.
-6. Load later contracts at mutation, testing, Managed execution, and Closure boundaries.
-
-</task-routing>
-
-## Auto-Triggers
-
-- **New task in same session** → always re-match routing. After a route change, read the new workflow; after compaction, recover only the current workflow and decision-relevant evidence.
-- Before any requested commit/push/MR/deploy/publish delivery, or before declaring any non-trivial task complete → enter the applicable completion owner. If an independent `workflows/task-closure.md` was admitted, use its Task Closure Protocol; otherwise use the selected workflow's fitted completion behavior. `Ready for Delivery` is not completion when a delivery gate exists
-- Skip only for: formatting-only, comment-only, dependency-version-only, or behavior-preserving refactors
-- When user asks to "record/save/remember" something → project-level knowledge goes to `skills/<name>/` docs; personal preferences go to agent memory
-```
-
-**Why a bootstrap instead of just "Scan skills/"?** The "Scan skills/*/SKILL.md"
-instruction is natural language that gets lost during context summarization.
-The bootstrap preserves the actionable rule for reading `routing.yaml` in every
-emitted routed shell while avoiding duplicated route tables. Direct shells use
-their sole-procedure pointer instead.
-
-**Why Auto-Triggers?** A skill knows *how* to do something; the project entry tells the Agent *when* to do it. Auto-Triggers encode event→action mappings so the Agent proactively runs workflows at the right moment without waiting for a prompt.
+Before retiring a legacy instruction to read the full entry, trace every
+decision-changing clause to its reader. Keep universal constraints in the
+entry or the manifest's Always Read list. Connect conditional constraints to
+the workflow that needs them. Keep direct projects on the sole `SKILL.md`
+procedure. Check both a read-only request and a change through the actual
+entry after the merge.
 
 ## XML-Tag Injection
 
@@ -145,7 +105,9 @@ Per-harness shell templates and the tool compatibility matrix moved to [per-tool
 
 ## SessionStart Hook (Optional)
 
-Context compression (`/clear`, `/compact`) drops previously-loaded skill content from the active window. A `SessionStart` hook re-injects one router file on each fresh session or compaction boundary, turning context loss into a self-healing event rather than a silent failure mode.
+Native entries handle startup. After `/clear` or `/compact`, a SessionStart
+hook can point to one recovery path. Reuse a known active workflow. If its
+instructions were lost, follow the pointer and recover only necessary evidence.
 
 The upstream ships a ready-to-copy SessionStart hook at [`templates/hooks/session-start`](../templates/hooks/session-start) plus two config shims:
 
@@ -160,9 +122,10 @@ The script branches on `$CLAUDE_HARNESS` / `$SESSION_HARNESS` and emits the JSON
 | Cursor | `{"additional_context": ...}` |
 | Copilot CLI / Gemini / OpenCode | `{"additionalContext": ...}` |
 
-**Recommended** for any harness that supports SessionStart hooks (Claude Code, Cursor). Context compression after `/clear` or `/compact` silently drops routing context — the hook is the only defense against this. Skip only if your harness does not support SessionStart hooks or your sessions are consistently short enough that compression never triggers.
-
-**Token policy:** inject navigation, not the knowledge base. Single-skill repos can inject the only `skills/*/SKILL.md`; multi-skill repos should inject `skills/router/SKILL.md` or set `SKILL_ROUTER_PATH`. Do not inject all skill files.
+Test the installed matcher and payload in each harness. The template resolves
+`SKILL_ROUTER_PATH`, legacy `SKILL_PATH`, the conventional router, or a single
+unambiguous skill. Ambiguity emits nothing. The payload includes only a short
+hint and the selected path. Pin an explicit path for multi-skill projects.
 
 Long workflows can also install [`templates/hooks/workflow-state`](../templates/hooks/workflow-state). It reads `.skill-workflow-state` and injects only the matching `[workflow-state:*]` block from the active workflow, so `/compact` recovery keeps the current phase without replaying the full plan directory.
 
@@ -223,5 +186,5 @@ For sessions longer than ~2 hours of active editing:
 
 1. **Checkpoint every ~30 minutes** — ask the agent for a one-sentence summary of completed work. This gives you a clean `/clear` boundary when needed.
 2. **Watch for routing blur** — if the agent cites file paths not in `routing.yaml`, proposes fixes that contradict known gotchas, or stops quoting `✓ Check:` sentences when closing tasks: context has compressed. Nudge with a re-read phrase; if two or more of these trigger, `/clear` is non-negotiable.
-3. **After `/compact`** — the SessionStart hook re-injects the router (if installed), but inline edit state is lost. Remind the agent of current file state in one short message before the next edit.
-4. **Before any requested commit/push/MR/deploy delivery** — enter the Task Closure Protocol. It declares local readiness, stays open across the authorized handoff, and closes only after the requested artifact is verified.
+3. **After `/compact`** — an installed SessionStart hook can suggest a recovery path. Check the current edit state. Remind the agent of current file state in one short message before the next edit.
+4. **Before any requested commit/push/MR/deploy delivery** — enter the Task Closure Protocol. `Ready for Delivery` is not completion. Verify the requested artifact after the authorized handoff.

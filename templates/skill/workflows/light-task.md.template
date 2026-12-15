@@ -1,25 +1,20 @@
 # {{TASK_TITLE}}
 
-<!--
-  Folder-light procedure carrier. Replace the marked project-specific facts
-  after the Agent inventories the target; keep the complete direct procedure
-  here until an independent route or lifecycle owner is justified.
--->
-
-## Use When
-
-<!-- FILL: State the concrete evidence that selects this recurring procedure. -->
-
+<!-- FITTED_START -->
 ## Procedure
 
-1. Read the smallest project evidence that can decide the next action.
-2. Bind the requested outcome to the current owner before mutating.
-3. Make one risk-sized change and run the repository-owned fitted check.
-4. If evidence contradicts the premise, stop the affected path and re-localize.
+1. Identify the requested outcome. For a question or diagnosis, inspect
+   only relevant evidence, cite the findings and stop without changes.
+2. For a requested change, preserve confirmed boundaries. If desired behavior
+   changes, resolve any missing business choice until `requirement-ready`,
+   keep Goal, Done When and Boundaries in a Task Anchor, and trace the
+   current owner, affected paths and risks until `implementation-ready`.
+   Only then derive the implementation Plan before editing.
+3. Within the authorized scope, make one risk-sized change or check. Run
+   the repository-owned fitted validation command. Recheck any failed premise.
 
 ## Completion
 
-<!-- FILL: Name the observable result, validation, and stop boundary. -->
-
-Do not report a successful command, commit, or push as the requested terminal
-state unless the user asked for that exact artifact.
+Verify the requested result itself and state any gaps. Delivery requires
+explicit authorization and verification of the requested artifact.
+<!-- FITTED_END -->

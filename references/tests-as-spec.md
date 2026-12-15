@@ -1,6 +1,6 @@
 # Reference — Tests as Spec Adoption Guide
 
-An **opt-in** discipline for projects whose work produces unit-testable code **and** where shipping under-tested changes has actually bitten you (e.g. recurring production incidents after only light testing). It is **not** a default: a project with no such baseline, or mostly non-unit-testable work (UI/visual/config), should not adopt it — forcing it would be the imagined-pain anti-pattern (SKILL.md Common Pitfalls #10). Frontend *style / interaction* is never in scope (§ Verification modes).
+An **opt-in** discipline for projects whose work produces unit-testable code **and** where shipping under-tested changes has actually bitten you (e.g. recurring production incidents after only light testing). It is **not** a default: a project with no such baseline, or mostly non-unit-testable work (UI/visual/config), should not adopt it — forcing it would be the imagined-pain anti-pattern ([Skill Design, pitfall 10](skill-design.md#common-pitfalls)). Frontend *style / interaction* is never in scope (§ Verification modes).
 
 ## The loop
 

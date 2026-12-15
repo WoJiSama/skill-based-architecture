@@ -1,24 +1,13 @@
 {
-  "_comment": "Claude Code project-wide settings. Hook schema uses nested hooks[].{type,command}. SessionStart re-injects SKILL.md; PreToolUse gates rules/agent-behavior.md edits per ANTI-TEMPLATES.md § Admission Threshold.",
+  "_comment": "Root shells handle startup. SessionStart restores routing after clear or compact.",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|clear|compact",
+        "matcher": "clear|compact",
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/session-start"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash templates/hooks/agent-behavior-gate.sh"
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}/.claude/hooks/session-start\""
           }
         ]
       }

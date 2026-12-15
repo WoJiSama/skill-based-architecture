@@ -316,8 +316,14 @@ verify_migration_journey() {
     echo "Live Agent did not migrate the canonical finance-approval rule" >&2
     exit 1
   }
-  grep -Fq "skills/$MIGRATION_NAME/SKILL.md" "$project/AGENTS.md" || {
-    echo "Live Agent did not integrate the materialized Skill into AGENTS.md" >&2
+  # A routed entry goes straight to its manifest. The formal SKILL remains
+  # mandatory and is checked independently above.
+  local activation="skills/$MIGRATION_NAME/SKILL.md"
+  if [[ -f "$project/skills/$MIGRATION_NAME/routing.yaml" ]]; then
+    activation="skills/$MIGRATION_NAME/routing.yaml"
+  fi
+  grep -Fq "$activation" "$project/AGENTS.md" || {
+    echo "Live Agent did not integrate $activation into AGENTS.md" >&2
     exit 1
   }
   [[ -f "$project/skills/$MIGRATION_NAME/scripts/smoke-test.sh" ]] || {

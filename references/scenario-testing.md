@@ -106,7 +106,7 @@ never taxes normal iteration:
 | Discipline rule for a failure you have **not** observed ("just in case") | Run a baseline to prove it, **or** drop the rule | ~2 min, or 0 |
 
 The last row is the only place you spend a subagent run — and it is exactly the
-imagined-pain fork (SKILL.md Common Pitfalls #10). Baseline-first makes that
+imagined-pain fork ([Skill Design, pitfall 10](skill-design.md#common-pitfalls)). Baseline-first makes that
 pitfall *executable*: instead of arguing whether a hypothetical failure is real,
 prove it cheaply or don't ship. If you won't spend two minutes proving it, that
 answers whether it deserves permanent context weight.

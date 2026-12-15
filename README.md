@@ -106,6 +106,10 @@ You should only be asked about a real product or business choice, an authority b
 
 > **Current materialization boundary:** [`scaffold-downstream.sh`](scripts/scaffold-downstream.sh) inventories the target, derives an evidence-selected `direct`, `folder`, or `broad` result, and creates only the Skill owners, routes, checks, and harness surfaces admitted by that evidence. It does not expose a tier/profile/capability/install-mode switch. The Agent still owns project-content filling, preserved-entry merging, and source-to-destination semantic evidence before migration is complete.
 
+**Daily use.** Keep `skills/<name>/` under version control with the project. A direct project uses `SKILL.md`. A routed entry selects one workflow from `routing.yaml`. Investigation stops after reporting evidence, repairs reproduce and recheck the symptom, and changes bind intent and impact before editing. Rules load when needed.
+
+**First generation.** The upstream command uses Bash and Python 3 with the standard library. One temporary plan drives preview, rendering and checks per invocation. Existing projects follow the [upgrade procedure](WORKFLOW.md#upgrading-an-existing-downstream-project). Reading project instructions needs no SBA service. Maintainers can compare [static reading paths](tests/context/README.md) across versions.
+
 ### Try it without a private repository
 
 - Use [`examples/simple-repo/`](examples/simple-repo/) as a tiny local fixture with deliberately duplicated instructions.
@@ -171,9 +175,12 @@ bash "$UPSTREAM/scripts/scaffold-downstream.sh" \
 bash "$UPSTREAM/scripts/scaffold-downstream.sh" \
   --target "$PWD" --name "$NAME" --summary "$SUMMARY" --apply
 
-# Run only the fitted checks that the materializer emitted.
+# Only call local fitted checks that the materializer emitted.
+# Use upstream smoke when the project has no local copy.
 if [[ -f "skills/$NAME/scripts/smoke-test.sh" ]]; then
   bash "skills/$NAME/scripts/smoke-test.sh" "$NAME"
+else
+  bash "$UPSTREAM/templates/skill/scripts/smoke-test.sh" "$NAME" --phase 8 --workspace-root "$PWD"
 fi
 if [[ -f "skills/$NAME/routing.yaml" && -f "skills/$NAME/scripts/sync-routing.sh" ]]; then
   bash "skills/$NAME/scripts/sync-routing.sh" "$NAME" --check
@@ -231,7 +238,7 @@ It reads instruction entries, recurring task signals, harness declarations, and 
 |---|---|
 | Migrate a repository | [WORKFLOW.md](WORKFLOW.md) |
 | Understand the product boundary | [SBA Bible](docs/sba-bible.md) |
-| Understand the router and core principles | [SKILL.md](SKILL.md) |
+| Understand the router and core principles | [SKILL.md](SKILL.md) and [Skill Design](references/skill-design.md) |
 | See migration and behavior examples | [EXAMPLES.md](EXAMPLES.md) and [`examples/`](examples/) |
 | Use or maintain templates | [TEMPLATES-GUIDE.md](TEMPLATES-GUIDE.md) and [`templates/`](templates/) |
 | Understand validation coverage | [scripts/README.md](scripts/README.md) |

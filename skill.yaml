@@ -31,7 +31,7 @@ triggers:
   - 用户要求优化 skill 路由、提高 description 命中率、减少薄壳重复维护
 
 files:
-  - SKILL.md       # Skill entry: when to use, target structure, core principles
+  - SKILL.md       # Installed and self-hosted routing entry
   - WORKFLOW.md    # Migration procedure: quick start, phases, and downstream upgrades
   - UPSTREAM-CHANGES.md  # Upstream-owned notes for downstream refresh agents
   - REFERENCE.md   # Stub + index, redirects to references/

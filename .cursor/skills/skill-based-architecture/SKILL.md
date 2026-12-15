@@ -15,16 +15,9 @@ primary: true
 **This is the Cursor discovery entry.** Formal skill content lives at the repo root — read [SKILL.md](../../../SKILL.md) immediately, then follow its design principles and workflow routing.
 
 <!-- SELF_ROUTING_BLOCK_START -->
-## Quick Routing (survives context truncation)
+## Session Discipline
 
-Task routes live in `references/self-hosting-routing.yaml`.
-
-For every new task:
-1. Read `SKILL.md`.
-2. Read `references/self-hosting-routing.yaml`.
-3. Match exactly one route by `labels`, `trigger_examples`, and task intent; if none matches, use `other`.
-4. Follow only that route's `workflow`; the route does not preload project knowledge.
-5. Let the workflow inspect the smallest evidence that can decide the next action, then pull later knowledge only when that unresolved decision requires it.
+For inspections or work on SBA itself, match each new task by intent, `labels` and `trigger_examples` to exactly one route in `references/self-hosting-routing.yaml`. Use `inspect` for read-only investigation and `other` when unmatched. Follow only its `workflow`. Reuse current instructions and read only what the next decision needs. After compaction restore just the active workflow and relevant evidence.
 <!-- SELF_ROUTING_BLOCK_END -->
 
 ## Why this file exists

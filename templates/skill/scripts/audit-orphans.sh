@@ -89,6 +89,14 @@ def read(path: Path) -> str:
 
 def local_normalized(path: Path) -> str:
     content = read(path)
+    # Resolve real Markdown links from the referring file. Keep local indexes
+    # visible even if their links omit the references/ prefix.
+    for link in re.findall(r"\]\((?!/)([\w./-]+\.md)(?:#[^)\s]*)?\)", content):
+        try:
+            local = (path.parent / link).resolve().relative_to(root)
+        except ValueError:
+            continue
+        content += "\n" + local.as_posix()
     if namespace == "single":
         return path_token_re.sub(lambda match: "" if match.group(1) else match.group(0), content)
     opposite = "code" if namespace == "skill" else "skill"
